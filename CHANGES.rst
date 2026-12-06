@@ -1,3 +1,11 @@
+Version 7.0.1
+-------------
+
+-   Dependency floors follow the first releases that actually ship the ``pboot``
+    layout: ``pboot-aio>=5.0.1``, ``pboot-cli>=2.0.1``, ``pboot-validator>=3.0.2``
+    (which in turn needs ``pboot-validator-core>=3.0.1``). The 5.0.0 / 2.0.0 /
+    3.0.0 uploads still installed into ``pboot_web.`` and could not be imported.
+
 Version 7.0.0
 -------------
 
