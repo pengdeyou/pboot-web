@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8">
+    <title>Pboot 模板示例</title>
+  </head>
+  <body>
+    <h1>Pboot 模板示例</h1>
+
+    {% if messages %}
+    <ul>
+      {% for category, message in messages %}
+      <li class="{{ category }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('blog.post') }}">
+      <input type="text" name="title" placeholder="标题">
+      <button type="submit">发布</button>
+    </form>
+  </body>
+</html>

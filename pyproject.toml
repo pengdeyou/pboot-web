@@ -1,0 +1,219 @@
+[project]
+name = "pboot-web"
+version = "7.0.0"
+description = "An ASGI/RSGI web framework with a Flask-style API and a FastAPI-style typed layer."
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE.txt"]
+maintainers = [{name = "pboot-org"}]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+    "Topic :: Internet :: WWW/HTTP :: Session",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Framework :: AsyncIO",
+    "Typing :: Typed",
+]
+requires-python = ">=3.11"
+dependencies = [
+    "pboot-kernel>=4.0.0",
+    "pboot-typing>=2.0.0",
+    "pboot-aio>=5.0.0",
+    "pboot-validator>=3.0.0",
+    "pboot-view>=5.0.0",
+    "pboot-cli>=2.0.0",
+]
+
+keywords = [
+    "web",
+    "framework",
+    "asgi",
+    "rsgi",
+    "granian",
+    "fastapi",
+    "flask",
+    "pydantic",
+]
+
+[project.optional-dependencies]
+standard = [
+    "uvicorn[standard]>=0.30",
+    "httpx>=0.23.0,<1.0.0",
+    "email-validator>=2.0.0",
+]
+# pboot 服务器的 RSGI 原生接口；`pboot-web run` 默认走它
+rsgi = ["pboot>=7.0.0"]
+dotenv = ["python-dotenv"]
+# 只有配置了 telemetry 的应用才需要它，默认不装
+otel = ["opentelemetry-api>=1.44.0"]
+
+[project.urls]
+Homepage = "https://gitee.com/pboot-org/pboot"
+Documentation = "https://gitee.com/pboot-org/pboot"
+Changes = "https://gitee.com/pboot-org/pboot/blob/main/CHANGES.rst"
+Source = "https://gitee.com/pboot-org/pboot/"
+Chat = "https://gitee.com/pboot-org/pboot/issues"
+Donate = "https://gitee.com/pboot-org/pboot"
+
+[project.scripts]
+pboot-web = "pboot.cli:main"
+
+[build-system]
+requires = ["flit_core>=3.11,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.flit.module]
+name = "pboot"
+
+[tool.flit.sdist]
+include = [
+    "docs/",
+    "examples/",
+    "tests/",
+    "CHANGES.rst",
+]
+exclude = [
+    "docs/_build/",
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "tox",
+    "tox-uv",
+]
+tests = [
+    "pytest",
+    "pytest-asyncio",
+    "httpx",
+    "python-dotenv",
+]
+typing = [
+    "mypy",
+    "pyright",
+    "pytest",
+    "types-contextvars",
+    "types-dataclasses",
+]
+pre-commit = [
+    "pre-commit",
+    "pre-commit-uv",
+]
+docs = [
+    "mkdocs>=1.6",
+    "mkdocs-material>=9.5",
+]
+compat = [
+    # 只用于检查 Pboot 与 Flask 的 API / 行为是否一致
+    "flask>=3.0",
+]
+
+[tool.uv]
+default-groups = ["dev", "tests", "typing"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "error",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["pboot", "tests"]
+
+[tool.coverage.paths]
+source = ["src", "*/site-packages"]
+
+[tool.coverage.report]
+exclude_also = [
+    "if t.TYPE_CHECKING",
+    "raise NotImplementedError",
+    ": \\.{3}",
+]
+
+[tool.mypy]
+python_version = "3.11"
+# 只检查 Pboot 自己维护的代码, FastAPI 派生的部分由上游保证
+files = [
+    "src/pboot/web/_internal/flask_compat.py",
+    "src/pboot/web/_internal/importer.py",
+    "src/pboot/web/_internal/local.py",
+    "src/pboot/web/_internal/structures.py",
+    "src/pboot/web/blueprints.py",
+    "src/pboot/web/cli.py",
+    "src/pboot/web/config.py",
+    "src/pboot/web/ctx.py",
+    "src/pboot/web/debughelpers.py",
+    "src/pboot/web/globals.py",
+    "src/pboot/web/helpers.py",
+    "src/pboot/web/json",
+    "src/pboot/web/logging.py",
+    "src/pboot/web/sessions.py",
+    "src/pboot/web/signals.py",
+    "src/pboot/web/templating.py",
+    "src/pboot/web/testing.py",
+    "src/pboot/web/typing.py",
+    "src/pboot/web/views.py",
+    "src/pboot/web/wrappers.py",
+]
+show_error_codes = true
+pretty = true
+strict = true
+
+[[tool.mypy.overrides]]
+module = [
+    "dotenv.*",
+    "importlib_metadata",
+    "uvicorn.*",
+]
+ignore_missing_imports = true
+
+[tool.ruff]
+src = ["src"]
+show-fixes = true
+output-format = "full"
+
+[tool.ruff.lint]
+select = [
+    "B",  # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "E",  # pycodestyle error
+    "F",  # pyflakes
+    "I",  # isort
+    "UP",  # pyupgrade
+    "W",  # pycodestyle warning
+]
+ignore = [
+    "E501",  # 行长由 formatter 处理
+    "B008",  # FastAPI 依赖默认值里用 Depends()/Query() 作为参数
+    "C901",  # 复杂度
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+# 类型别名里用了前向引用, 不能改成 X | Y
+"src/pboot/web/typing.py" = ["UP007"]
+"tests/*" = ["F401"]
+"examples/*" = ["F401"]
+
+[tool.ruff.lint.isort]
+known-third-party = [
+    "validator",
+    "kernel",
+]
+
+[tool.ruff.lint.pyupgrade]
+keep-runtime-typing = true
+
+[tool.codespell]
+# te 是 pboot.typing 的别名; dependant 沿用与依赖注入相关的既有拼写
+ignore-words-list = "te,dependant,re-used"
+# 本地构建出来的文档站点不用检查
+skip = "site,./site,./.venv,./dist,uv.lock"

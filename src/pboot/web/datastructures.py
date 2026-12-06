@@ -1,0 +1,235 @@
+from collections.abc import Callable, Mapping
+from typing import Annotated, Any, BinaryIO, TypeVar, cast
+
+from pboot.typing.doc import Doc
+from pboot.validator import GetJsonSchemaHandler
+from pboot.kernel.datastructures import URL as URL  # noqa: F401
+from pboot.kernel.datastructures import Address as Address  # noqa: F401
+from pboot.kernel.datastructures import FormData as FormData  # noqa: F401
+from pboot.kernel.datastructures import Headers as Headers  # noqa: F401
+from pboot.kernel.datastructures import QueryParams as QueryParams  # noqa: F401
+from pboot.kernel.datastructures import State as State  # noqa: F401
+from pboot.kernel.datastructures import UploadFile as PbootUploadFile
+
+
+class UploadFile(PbootUploadFile):
+    """
+    A file uploaded in a request.
+
+    Define it as a *path operation function* (or dependency) parameter.
+
+    If you are using a regular `def` function, you can use the `upload_file.file`
+    attribute to access the raw standard Python file (blocking, not async), useful and
+    needed for non-async code.
+
+    Read more about it in the
+    [Pboot docs for Request Files](https://pboot.tiangolo.com/tutorial/request-files/).
+
+    ## Example
+
+    ```python
+    from typing import Annotated
+
+    from pboot import Pboot, File, UploadFile
+
+    app = Pboot()
+
+
+    @app.post("/files/")
+    async def create_file(file: Annotated[bytes, File()]):
+        return {"file_size": len(file)}
+
+
+    @app.post("/uploadfile/")
+    async def create_upload_file(file: UploadFile):
+        return {"filename": file.filename}
+    ```
+    """
+
+    file: Annotated[
+        BinaryIO,
+        Doc("The standard Python file object (non-async)."),
+    ]
+    filename: Annotated[str | None, Doc("The original file name.")]
+    size: Annotated[int | None, Doc("The size of the file in bytes.")]
+    headers: Annotated[Headers, Doc("The headers of the request.")]
+    content_type: Annotated[
+        str | None, Doc("The content type of the request, from the headers.")
+    ]
+
+    async def write(
+        self,
+        data: Annotated[
+            bytes,
+            Doc(
+                """
+                The bytes to write to the file.
+                """
+            ),
+        ],
+    ) -> None:
+        """
+        Write some bytes to the file.
+
+        You normally wouldn't use this from a file you read in a request.
+
+        To be awaitable, compatible with async, this is run in threadpool.
+        """
+        return await super().write(data)
+
+    async def read(
+        self,
+        size: Annotated[
+            int,
+            Doc(
+                """
+                The number of bytes to read from the file.
+                """
+            ),
+        ] = -1,
+    ) -> bytes:
+        """
+        Read some bytes from the file.
+
+        To be awaitable, compatible with async, this is run in threadpool.
+        """
+        return await super().read(size)
+
+    async def seek(
+        self,
+        offset: Annotated[
+            int,
+            Doc(
+                """
+                The position in bytes to seek to in the file.
+                """
+            ),
+        ],
+    ) -> None:
+        """
+        Move to a position in the file.
+
+        Any next read or write will be done from that position.
+
+        To be awaitable, compatible with async, this is run in threadpool.
+        """
+        return await super().seek(offset)
+
+    async def close(self) -> None:
+        """
+        Close the file.
+
+        To be awaitable, compatible with async, this is run in threadpool.
+        """
+        return await super().close()
+
+    @classmethod
+    def _validate(cls, __input_value: Any, _: Any) -> "UploadFile":
+        if not isinstance(__input_value, PbootUploadFile):
+            raise ValueError(f"Expected UploadFile, received: {type(__input_value)}")
+        return cast(UploadFile, __input_value)
+
+    @classmethod
+    def __get_pydantic_json_schema__(
+        cls, core_schema: Mapping[str, Any], handler: GetJsonSchemaHandler
+    ) -> dict[str, Any]:
+        return {"type": "string", "contentMediaType": "application/octet-stream"}
+
+    @classmethod
+    def __get_pboot_core_schema__(
+        cls, source: type[Any], handler: Callable[[Any], Mapping[str, Any]]
+    ) -> Mapping[str, Any]:
+        from ._compat.v2 import with_info_plain_validator_function
+
+        return with_info_plain_validator_function(cls._validate)
+
+
+class DefaultPlaceholder:
+    """
+    You shouldn't use this class directly.
+
+    It's used internally to recognize when a default value has been overwritten, even
+    if the overridden default value was truthy.
+    """
+
+    def __init__(self, value: Any):
+        self.value = value
+
+    def __bool__(self) -> bool:
+        return bool(self.value)
+
+    def __eq__(self, o: object) -> bool:
+        return isinstance(o, DefaultPlaceholder) and o.value == self.value
+
+
+DefaultType = TypeVar("DefaultType")
+
+
+def Default(value: DefaultType) -> DefaultType:
+    """
+    You shouldn't use this function directly.
+
+    It's used internally to recognize when a default value has been overwritten, even
+    if the overridden default value was truthy.
+    """
+    return DefaultPlaceholder(value)  # type: ignore
+
+
+# Sentinel for "parameter not provided" in Param/FieldInfo.
+# Typed as None to satisfy ty
+_Unset = Default(None)
+
+class Args(QueryParams):
+    """查询参数，兼容 Werkzeug 的 ``get(key, default, type=...)``。
+
+    ``pboot.kernel`` 的 ``QueryParams.get`` 只接受 ``(key, default)``，而 Flask 生态里
+    大量代码（含从 Flask 扩展搬过来的代码）写成 ``request.args.get("page", 1, type=int)``，
+    少了 ``type`` 就会 ``TypeError``。这里补上一层：转换失败返回默认值，语义与 Werkzeug 一致。
+
+    ```python
+    page = request.args.get("page", 1, type=int)
+    ```
+    """
+
+    def get(  # type: ignore[override]
+        self,
+        key: str,
+        default: Any = None,
+        type: Callable[[Any], Any] | None = None,  # noqa: A002
+    ) -> Any:
+        try:
+            value: Any = self[key]
+        except KeyError:
+            return default
+
+        if type is None:
+            return value
+
+        try:
+            return type(value)
+        except (TypeError, ValueError):
+            return default
+
+    def getlist(  # type: ignore[override]
+        self,
+        key: str,
+        type: Callable[[Any], Any] | None = None,  # noqa: A002
+    ) -> list[Any]:
+        values = super().getlist(key)
+
+        if type is None:
+            return values
+
+        converted = []
+        for value in values:
+            try:
+                converted.append(type(value))
+            except (TypeError, ValueError):
+                continue
+
+        return converted
+
+    def to_dict(self, flat: bool = True) -> dict[str, Any]:
+        if flat:
+            return dict(self.items())
+        return {key: self.getlist(key) for key in self}

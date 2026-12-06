@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }} · 首页{% endblock %}
+
+{% block content %}
+<h1>最新文章</h1>
+
+{% if posts %}
+<ul class="posts">
+  {% for post in posts %}
+  <li>
+    <a href="{{ url_for('blog.post_detail', post_id=post.id) }}">{{ post.title }}</a>
+    <span class="meta">{{ post.author }} · {{ post.created_at }}</span>
+    <p>{{ post.content[:120] }}</p>
+  </li>
+  {% endfor %}
+</ul>
+
+<nav class="pager">
+  {% if page > 1 %}<a href="{{ url_for('blog.index', page=page-1) }}">上一页</a>{% endif %}
+  <span>第 {{ page }} / {{ pages }} 页</span>
+  {% if page < pages %}<a href="{{ url_for('blog.index', page=page+1) }}">下一页</a>{% endif %}
+</nav>
+{% else %}
+<p class="empty">还没有文章，来发第一篇吧。</p>
+{% endif %}
+
+{% if user %}
+<form class="new-post" method="post" action="{{ url_for('blog.create_post') }}" enctype="multipart/form-data">
+  <h2>发文章</h2>
+  <input type="text" name="title" placeholder="标题" required>
+  <textarea name="content" placeholder="正文" rows="4" required></textarea>
+  <input type="file" name="image" accept="image/*">
+  <button type="submit">发布</button>
+</form>
+{% endif %}
+{% endblock %}

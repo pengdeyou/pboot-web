@@ -1,0 +1,77 @@
+site_name: Pboot
+site_description: 基于 FastAPI + Starlette + Pydantic 的 ASGI Web 框架，同时保留 Flask 风格的易用 API
+site_author: Pboot contributors
+repo_url: https://github.com/pengdeyou/pboot-web
+repo_name: pengdeyou/pboot-web
+edit_uri: edit/main/docs/
+copyright: BSD-3-Clause · 核心框架代码派生自 FastAPI（MIT）
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: zh
+  logo: _static/pboot-logo.svg
+  favicon: _static/pboot-logo.svg
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - content.code.annotate
+    - search.highlight
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: orange
+      accent: orange
+      toggle:
+        icon: material/weather-night
+        name: 切换到深色模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: orange
+      accent: orange
+      toggle:
+        icon: material/weather-sunny
+        name: 切换到浅色模式
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - 首页: index.md
+  - 快速开始: quickstart.md
+  - 路由: routing.md
+  - 上下文与会话: context-and-sessions.md
+  - 模板: templates.md
+  - 蓝图: blueprints.md
+  - 命令行: cli.md
+  - 测试: testing.md
+  - 部署: deployment.md
+  - 安全: security.md
+  - API 速查: reference.md
+  - 代码结构: module-layout.md
+  - 从 Flask 迁移: migration-from-flask.md
+  - 从 Flask 升级: upgrade-from-flask.md
+  - 从 FastAPI 升级: upgrade-from-fastapi.md
+  - 升级到 6.0: upgrade-to-6.md

@@ -1,0 +1,50 @@
+:root {
+  --fg: #1f2933;
+  --muted: #6b7280;
+  --accent: #f97316;
+  --border: #e5e7eb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+  max-width: 46rem;
+  font: 16px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--fg);
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { font-weight: 700; color: var(--fg); text-decoration: none; }
+.brand:hover { color: var(--accent); }
+.site-header nav { display: flex; gap: .75rem; align-items: center; }
+.who { color: var(--muted); font-size: .9rem; }
+
+.flash { padding: .6rem .9rem; border-radius: .4rem; background: #fef3c7; }
+.flash-success { background: #dcfce7; }
+.flash-error { background: #fee2e2; }
+.flash-info { background: #e0f2fe; }
+
+.posts { list-style: none; padding: 0; }
+.posts li { padding: .8rem 0; border-bottom: 1px solid var(--border); }
+.posts a { font-size: 1.1rem; color: var(--fg); text-decoration: none; }
+.posts a:hover { color: var(--accent); }
+.meta { color: var(--muted); font-size: .85rem; }
+
+form input, form textarea, form button { display: block; width: 100%; margin: .5rem 0; padding: .55rem .7rem; font: inherit; }
+form button { width: auto; padding: .5rem 1.2rem; border: 0; border-radius: .35rem; background: var(--accent); color: #fff; cursor: pointer; }
+form button:hover { background: #ea580c; }
+
+.pager { display: flex; gap: 1rem; align-items: center; margin: 1rem 0 2rem; }
+.empty { color: var(--muted); }
+.post img { max-width: 100%; border-radius: .5rem; }
+
+.site-footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }

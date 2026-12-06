@@ -1,0 +1,3 @@
+# 文档站点的构建依赖（Read the Docs 用）
+mkdocs>=1.6
+mkdocs-material>=9.5
