@@ -117,3 +117,24 @@ def fast_json_response(
     if body is None or headers:
         return JSONResponse(content, status_code=status_code, headers=headers)
     return _FastJSONResponse(body, status_code)
+
+
+def json_bytes_response(body: bytes, *, status_code: int = 200) -> Response:
+    """已经序列化好的 JSON bytes 直接做成响应，不再走一遍 ``dumps``。
+
+    给原生快通道用：SQL 的结果在 Rust 侧就写成了 JSON bytes，Python 这边再把它
+    解析成 dict 再序列化一次纯属白跑。返回的仍是最快的那条路径
+    （``_FastJSONResponse`` + RSGI ``fast_json``），所以和普通 JSON 接口一样
+    只做一次 FFI 调用。
+
+    要求 ``body`` 已经是完整、合法的 JSON 文档（UTF-8）；这里不做校验，也不改
+    一个字节。
+    """
+    if not isinstance(body, (bytes, bytearray, memoryview)):
+        raise TypeError(
+            "json_bytes_response 需要已经是 JSON 的 bytes，"
+            f"拿到的是 {type(body).__name__}；要传 Python 对象请用 JSONResponse。"
+        )
+    if not isinstance(body, bytes):
+        body = bytes(body)
+    return _FastJSONResponse(body, status_code)

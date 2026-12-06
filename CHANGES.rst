@@ -14,6 +14,12 @@ Version 7.0.0
     ``pboot-view`` 5.0, ``pboot-validator`` 3.0, ``pboot-aio`` 5.0 and
     ``pboot-cli`` 2.0.
 
--   Test suite: 420 passed, 3 skipped on Python 3.13.
+-   ``json_bytes_response()``: turn an already-serialized JSON ``bytes`` body
+    into a response without re-encoding it. The result is the same
+    ``_FastJSONResponse`` the router's JSON shortcut uses, so on RSGI it still
+    goes out through the single ``response_json`` FFI call. Meant for native
+    fast paths (``pbatis.core``) that produce JSON bytes in Rust.
+
+-   Test suite: 427 passed, 3 skipped on Python 3.13.
 
 _This changelog starts at the current major release; earlier numbering is retired._

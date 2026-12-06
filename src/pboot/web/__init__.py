@@ -45,6 +45,7 @@ from .helpers import send_file as send_file
 from .helpers import send_from_directory as send_from_directory
 from .helpers import stream_with_context as stream_with_context
 from .helpers import url_for as url_for
+from ._internal.json_fast import json_bytes_response as json_bytes_response
 from .json import jsonify as jsonify
 from .param_functions import Body as Body
 from .param_functions import Cookie as Cookie
