@@ -1,13 +1,14 @@
 # 部署
 
-Pboot 同时实现两种服务器接口：同一个 `app` 对象交给 uvicorn / gunicorn 是 ASGI
-应用，交给 Granian 就是 RSGI 应用（对象上直接有 `__rsgi__`），不需要额外的适配层。
+Pboot 同时实现两种服务器接口：同一个 `app` 对象交给 `pboot`（本项目自带的 Rust
+运行时）就是 RSGI 应用（对象上直接有 `__rsgi__`），交给任何 ASGI 容器就是标准
+ASGI 应用，都不需要额外的适配层。
 
-## Granian（RSGI，默认）
+## pboot 运行时（RSGI，默认）
 
 ```console
-$ pip install "pboot-web[rsgi]"
-$ granian --interface rsgi app:app --host 0.0.0.0 --port 8000 --workers 4
+$ pip install pboot
+$ pboot app:app --interface rsgi --host 0.0.0.0 --port 8000 --workers 4
 ```
 
 或者用 `pboot-web run`，默认接口就是 rsgi：
@@ -40,16 +41,16 @@ RSGI 协议本身的限制：
 
 | 能力 | RSGI | 说明 |
 | --- | --- | --- |
-| lifespan / `on_event` | ✓ | 走 Granian 的 `__rsgi_init__` / `__rsgi_del__`，每个 worker 各一次 |
+| lifespan / `on_event` | ✓ | 走运行时的 `__rsgi_init__` / `__rsgi_del__`，每个 worker 各一次 |
 | WebSocket | ✓ | 收发、关闭都正常 |
 | 请求体流式读 | ✗ | 只能整块读，`request.stream()` 只产出一块 |
 | WebSocket 握手阶段返回 HTTP 响应 | ✗ | `websocket.http.response` 扩展不可用，改用 `close(code=...)` |
 | `http.response.push` / `early_hint` | ✗ | 无对应能力，忽略 |
 
-反过来，需要 ASGI 的场景（挂到别的 ASGI 容器、依赖某些 ASGI 中间件）继续用
-uvicorn 或 `granian --interface asgi`。
+反过来，需要 ASGI 的场景（挂到别的 ASGI 容器、依赖某些 ASGI 中间件）用
+`--interface asgi`，或直接把 `app` 交给任意 ASGI 服务器。
 
-两点部署注意：Granian 按 import string 加载目标（`module:attr`），多 worker 与
+两点部署注意：运行时按 import string 加载目标（`module:attr`），多 worker 与
 `--reload` 下不能用「函数返回 app」的工厂写法；另外它在父进程和每个 worker 里
 各导入一次目标模块，import 期的副作用会重复执行，连数据库、预热缓存这类工作
 应该放进 lifespan，那里每个 worker 只跑一次。

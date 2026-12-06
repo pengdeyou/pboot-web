@@ -1,6 +1,6 @@
 # Pboot 文档
 
-Pboot 是一个 ASGI Web 框架，保留 FastAPI 与 Flask 两套易用 API。ASGI 层、校验与模板引擎
+Pboot 是一个 ASGI/RSGI Web 框架，提供上下文风格与标注风格两套易用 API。ASGI 层、校验与模板引擎
 都是 pboot 自己的组件（`pboot.kernel`、`pboot.validator`、`pboot.view`），随框架一起发版。
 
 ## 目录
@@ -14,12 +14,9 @@ Pboot 是一个 ASGI Web 框架，保留 FastAPI 与 Flask 两套易用 API。AS
 | [蓝图](blueprints.md) | 蓝图、嵌套蓝图、蓝图钩子 |
 | [命令行](cli.md) | `pboot-web run / routes / shell` 与自定义命令 |
 | [测试](testing.md) | 测试客户端、会话事务、pytest 集成 |
-| [部署](deployment.md) | uvicorn、多进程、挂载子路径、后台任务 |
+| [部署](deployment.md) | 三种服务器接口、多进程、挂载子路径、后台任务 |
 | [安全](security.md) | 密钥、Cookie、请求体限制、文件下载与 CSRF |
-| [API 速查](reference.md) | Flask 3.x → Pboot 4.x API 对照表 |
-| [从 Flask 迁移](migration-from-flask.md) | 迁移指南与差异清单 |
-| [从 Flask 升级](upgrade-from-flask.md) | Flask 项目的升级说明 |
-| [从 FastAPI 升级](upgrade-from-fastapi.md) | FastAPI 项目的升级说明 |
+| [API 速查](reference.md) | 常用 API 一览 |
 | [升级到 6.0](upgrade-to-6.md) | 包名改为 `core` / `kernel` / `validator` / `view` 的迁移说明 |
 
 ## 本地阅读

@@ -44,18 +44,17 @@ $ pboot-web run --host 0.0.0.0 --port 8000 --reload
 | `--reload` | 代码变更后自动重载 |
 | `--workers` | 工作进程数 |
 | `--root-path` | 应用挂载的子路径前缀 |
-| `--interface` | `rsgi`（默认，Granian 原生协议）或 `asgi` |
-| `--runtime-threads` | Granian 每个 worker 的运行线程数，默认 `1` |
+| `--interface` | `rsgi`（默认，原生协议）、`asgi` 或 `wsgi` |
+| `--runtime-threads` | 每个 worker 的运行线程数，默认 `1` |
 | `--access-log` | 打印每个请求，默认关闭 |
 
-默认用 Granian 的 RSGI 接口跑：请求不经过 ASGI 消息层，响应是一次
-`proto.response_*` 调用。需要 ASGI（比如挂到别的 ASGI 容器里、用 uvicorn 的
-中间件）时加 `--interface asgi`。两种接口都要求装 granian，ASGI 模式下没装
-granian 会退回 uvicorn：
+默认用 RSGI 接口跑：请求不经过 ASGI 消息层，响应是一次 `proto.response_*` 调用。
+需要 ASGI（比如挂到别的 ASGI 容器里、复用现成的 ASGI 中间件）时加
+`--interface asgi`：
 
 ```console
-$ pip install "pboot-web[rsgi]"      # granian
-$ pboot-web run --interface asgi     # granian ASGI，没装 granian 时用 uvicorn
+$ pip install pboot                       # 运行时
+$ pboot-web run --interface asgi          # 走标准 ASGI 三参数协议
 ```
 
 `--reload` 和多进程都要按名字重新导入应用，所以 `--app` 要写成可导入的形式。
