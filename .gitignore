@@ -11,3 +11,5 @@ site/
 .workbuddy/
 .venv/
 .tmp-tests/
+.venv.broken/
+.pytest_cache/

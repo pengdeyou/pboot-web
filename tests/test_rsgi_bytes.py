@@ -2,9 +2,9 @@
 
 pboot's own server exposes ``headers.items_bytes()``, ``scope.path_bytes``,
 ``scope.query_bytes`` and ``response_bytes_b`` / ``response_empty_b``. The
-framework uses them when present and falls back to the string API that upstream
-Granian provides, so both paths must produce the same ASGI scope and the same
-response.
+framework uses them when present and falls back to the plain string API that a
+string-only server provides, so both paths must produce the same ASGI scope and
+the same response.
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ class BytesScope:
 
 
 class StrScope(BytesScope):
-    """Upstream Granian: strings only."""
+    """A server that only speaks the string API."""
 
     headers: StrHeaders  # type: ignore[assignment]
 
@@ -86,7 +86,7 @@ class StrScope(BytesScope):
 
 
 class StrProto:
-    """Upstream Granian: only the string response API."""
+    """A server that offers only the string response API."""
 
     def __init__(self):
         self.calls = []

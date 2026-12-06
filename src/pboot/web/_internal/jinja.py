@@ -1,11 +1,12 @@
 """Template rendering.
 
-Pboot provides ``Jinja2Templates`` as well as the Flask-style
-``render_template`` helpers, which use the application's Jinja environment.
+Pboot provides ``Jinja2Templates`` as well as the ``render_template``
+helpers, which use the application's template environment.
 
-The engine is :mod:`pboot.view`, pboot's own template engine — not a
-third-party package. ``Jinja2Templates`` lives here, on top of that engine,
-so the framework carries no external template dependency.
+The engine is :mod:`pboot.view`, pboot's own template engine. The
+``Jinja2Templates`` name is kept for API stability; it is a thin layer over
+:mod:`pboot.view`, so the framework carries no external template
+dependency.
 """
 
 from __future__ import annotations

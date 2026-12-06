@@ -35,10 +35,10 @@ keywords = [
     "framework",
     "asgi",
     "rsgi",
-    "granian",
-    "fastapi",
-    "flask",
-    "pydantic",
+    "pboot",
+    "web-server",
+    "async",
+    "python",
 ]
 
 [project.optional-dependencies]

@@ -144,7 +144,7 @@ def _subprotocols(headers: list[tuple[bytes, bytes]]) -> list[str]:
 
 #: What the server object on the other side can do, keyed by scope class. pboot's
 #: own server exposes byte-level accessors that skip the str<->bytes round trip;
-#: upstream Granian only has the string ones, so both paths stay supported.
+#: a string-only server is still supported, so both paths stay available.
 _CAPS: dict[type, tuple[bool, bool, bool]] = {}
 
 
@@ -285,7 +285,7 @@ class _Send:
         self._status = 200
         self._headers: list[tuple[str, str]] | None = None
         self._headers_bytes: list[tuple[bytes, bytes]] = []
-        # pboot's server answers headers as bytes directly; upstream Granian only
+        # pboot's server answers headers as bytes directly; a string-only server
         # takes strings. The answer depends on the protocol type alone, so it is
         # probed once per type instead of once per request.
         cls = proto.__class__

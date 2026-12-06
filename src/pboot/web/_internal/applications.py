@@ -1086,7 +1086,7 @@ class Pboot(PbootCompatMixin, PbootApp):
                 This is simply inherited from PbootApp.
 
                 Read more about it in the
-                [PbootApp docs for Applications](https://starlette.dev/applications/#storing-state-on-the-app-instance).
+                [PbootApp docs for Applications](https://gitee.com/pboot-org/pboot/blob/main/docs/reference.md#state).
                 """
             ),
         ] = State()
@@ -1463,11 +1463,11 @@ class Pboot(PbootCompatMixin, PbootApp):
         )
 
     async def __rsgi__(self, scope: Any, proto: Any) -> None:
-        """Granian's native RSGI entry point.
+        """The native RSGI entry point.
 
-        ``granian --interface rsgi app:app`` finds this method on the app object
-        itself, so no ASGI wrapper is involved: the request is built from the
-        RSGI scope and answered with a single ``proto.response_*`` call. See
+        The server finds this method on the app object itself, so no ASGI
+        wrapper is involved: the request is built from the RSGI scope and
+        answered with a single ``proto.response_*`` call. See
         :mod:`pboot.web.rsgi`.
         """
         from pboot.web import rsgi
@@ -1475,13 +1475,13 @@ class Pboot(PbootCompatMixin, PbootApp):
         await rsgi.handle(self, scope, proto)
 
     def __rsgi_init__(self, loop: Any) -> None:
-        """Granian worker hook: enter the lifespan context in this worker."""
+        """RSGI worker hook: enter the lifespan context in this worker."""
         from pboot.web import rsgi
 
         rsgi.startup(self, loop)
 
     def __rsgi_del__(self, loop: Any) -> None:
-        """Granian worker hook: leave the lifespan context, flushing telemetry."""
+        """RSGI worker hook: leave the lifespan context, flushing telemetry."""
         from pboot.web import rsgi
 
         rsgi.shutdown(self, loop)

@@ -72,8 +72,8 @@ def create_model_field(
         )
     if is_foreign_pydantic_model(type_):
         raise ForeignModelError(
-            f"{type_!r} 继承的是 pydantic.BaseModel，而 Pboot 的校验层是"
-            " validator（pydantic 的 fork），两套类型系统互不认。"
+            f"{type_!r} 继承的是一个外部 BaseModel，而 Pboot 的校验层是"
+            " pboot.validator，两套类型系统互不认。"
             "把 `from pydantic import BaseModel` 改成"
             " `from pboot.validator import BaseModel` 即可。"
         )
