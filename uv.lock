@@ -1201,7 +1201,7 @@ wheels = [
 
 [[package]]
 name = "pboot-web"
-version = "7.0.5"
+version = "7.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "pboot-aio" },

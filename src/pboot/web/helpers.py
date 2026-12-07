@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import posixpath
 import typing as t
@@ -25,6 +26,51 @@ if t.TYPE_CHECKING:  # pragma: no cover
 
 
 _default_json_provider = DefaultJSONProvider(None)
+
+
+class _BridgedStreamingResponse(StreamingResponse):
+    """流式响应，收尾时一定把 ``body_iterator`` 关掉。
+
+    客户端断开时框架会在 ``send()`` 上抛 ``ClientDisconnect``，异常一路传出去，
+    ``async for`` 里的生成器既不会自然结束、也不会被自动 ``aclose()``——底层那条
+    查询就会一直挂在数据库上。这里补一个 ``finally``，让下游的 ``close()`` 一定
+    跑到。
+    """
+
+    async def __call__(self, scope, receive, send) -> None:  # type: ignore[no-untyped-def]
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            aclose = getattr(self.body_iterator, "aclose", None)
+            if aclose is not None:
+                await aclose()
+
+
+async def _sync_to_async(iterator: t.Iterable[t.Any]) -> t.AsyncIterator[t.Any]:
+    """把同步可迭代搬成异步迭代器，一块一次线程跳。
+
+    为什么不用现成的 ``iterate_in_threadpool``：它在普通同步视图里没问题，但用在
+    **流式响应**里会把整个响应卡死（第一块之后再无下文）。这里自己用
+    :func:`asyncio.to_thread` 取 ``next()``，语义一样、行为确定。
+
+    收尾一定要让底层迭代器有机会知道「没人要了」：正常走完调 ``close()``；客户端
+    中途断开、生成器被 ``aclose()`` 时同一个 ``finally`` 也会跑，生产端由此收手。
+    """
+    it = iter(iterator)
+    done = object()
+    try:
+        while True:
+            chunk = await asyncio.to_thread(next, it, done)
+            if chunk is done:
+                return
+            yield chunk
+    finally:
+        close = getattr(it, "close", None)
+        if close is not None:
+            try:
+                close()
+            except (RuntimeError, ValueError):  # pragma: no cover - 迭代器正在别的线程里跑
+                pass
 
 
 def get_debug_flag() -> bool:
@@ -89,6 +135,13 @@ def make_response(*args: t.Any) -> Response:
 
     if hasattr(args, "__aiter__"):
         return StreamingResponse(args)
+
+    # 同步可迭代（生成器、list 之外的惰性序列）：这就是 Flask 里 yield 的写法。
+    # 元组/列表不在此列：前者是 (body, status, headers) 的写法，后者是 JSON。
+    if hasattr(args, "__iter__") and not isinstance(
+        args, (str, bytes, bytearray, tuple, list, dict)
+    ):
+        return _BridgedStreamingResponse(_sync_to_async(args))
 
     if isinstance(args, tuple):
         if len(args) == 3:
