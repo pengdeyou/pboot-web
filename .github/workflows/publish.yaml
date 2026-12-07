@@ -39,5 +39,6 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: "dist/"
-          # 留空则走 OIDC trusted publishing；配了 repo secret 就用 token
-          password: ${{ secrets.PYPI_API_TOKEN }}
+          # PyPI 侧还没登记 trusted publisher，走 OIDC 会 exchange 失败，只能用 token。
+          # 等 PyPI 项目页配好 trusted publishing 再删掉这一行（和下面的 ignore）。
+          password: ${{ secrets.PYPI_API_TOKEN }} # zizmor: ignore[use-trusted-publishing]
