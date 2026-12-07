@@ -19,6 +19,7 @@ Pboot 是一个 ASGI/RSGI Web 框架，提供上下文风格与标注风格两�
 | [API 速查](reference.md) | 常用 API 一览 |
 | [从 Flask 迁移](migration-from-flask.md) | Flask 项目改过来要做的事与不兼容清单 |
 | [从 FastAPI 迁移](migration-from-fastapi.md) | FastAPI 项目换包、换校验层的差异 |
+| [升级到 pbatis](upgrade-to-pbatis.md) | 数据库层：`SQLALCHEMY_*` 换 `PBATIS_*`、`flask_context`、快通道开关 |
 | [升级到 6.0](upgrade-to-6.md) | 包名改为 `core` / `kernel` / `validator` / `view` 的迁移说明 |
 
 ## 本地阅读

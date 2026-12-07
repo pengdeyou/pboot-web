@@ -1,3 +1,16 @@
+Version 7.1.3
+-------------
+
+-   **补上 ``docs/upgrade-to-pbatis.md``**：数据库层的升级配置。三件必做的事——
+    应用要开 ``flask_context=True``（``Pbatis`` 用 ``teardown_appcontext`` 清会话，
+    不开在 ``init_app`` 当场 ``RuntimeError``）、配置键 ``SQLALCHEMY_*`` 换成
+    ``PBATIS_*``（没有兼容回退，旧键被静默忽略后报「Either ... must be set」）、
+    快通道方法要装 ``pboot-pbatis[fast]``。另含全键表与默认值、binds 分库、引擎选项
+    优先级、SQLite 相对路径与 ``:memory:`` 两个坑、``PBATIS_ARROW`` 三态、生效时机
+    与版本要求表。
+-   ``docs/migration-from-flask.md`` 里顺手指到上面这份；``docs/index.md`` 与
+    ``mkdocs.yml`` 各加一条。
+
 Version 7.1.2
 -------------
 

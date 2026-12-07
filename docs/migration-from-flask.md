@@ -153,6 +153,9 @@ from pboot.pbatis import Pbatis      # pboot-pbatis，Pbatis 是 SQLAlchemy 的�
 
 其余按需用原生 API 自己写薄封装，通常比适配一个扩展更省事。
 
+数据库这一层要改的配置（`SQLALCHEMY_*` → `PBATIS_*`、必须开 `flask_context`）单独写在
+[升级到 pbatis](upgrade-to-pbatis.md) 里。
+
 ## 六、会话、闪存、模板、蓝图
 
 这几块的写法完全不用改，只是需要两件事：`flask_context=True`（第二节）和会话密钥。
