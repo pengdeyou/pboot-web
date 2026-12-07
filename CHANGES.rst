@@ -1,3 +1,10 @@
+Version 7.0.2
+-------------
+
+-   ``[rsgi]`` extra now asks for ``pboot>=7.0.1``: the 7.0.0 upload still
+    carried the pre-fork ``pboot.server`` module layout, so its ``pboot``
+    command could not start the RSGI server.
+
 Version 7.0.1
 -------------
 

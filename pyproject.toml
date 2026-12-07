@@ -1,6 +1,6 @@
 [project]
 name = "pboot-web"
-version = "7.0.1"
+version = "7.0.2"
 description = "An ASGI/RSGI web framework with a Flask-style API and a FastAPI-style typed layer."
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -48,7 +48,7 @@ standard = [
     "email-validator>=2.0.0",
 ]
 # pboot 服务器的 RSGI 原生接口；`pboot-web run` 默认走它
-rsgi = ["pboot>=7.0.0"]
+rsgi = ["pboot>=7.0.1"]
 dotenv = ["python-dotenv"]
 # 只有配置了 telemetry 的应用才需要它，默认不装
 otel = ["opentelemetry-api>=1.44.0"]
