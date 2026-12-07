@@ -41,9 +41,7 @@ class _FastArrowResponse(Response):
         self.__dict__["_raw_headers"] = value
 
 
-def arrow_bytes_response(
-    body: bytes, *, status_code: int = 200
-) -> Response:
+def arrow_bytes_response(body: bytes, *, status_code: int = 200) -> Response:
     """Arrow IPC stream bytes 直接做成响应。
 
     给列式结果用：pbatis 的原生通道能直接吐 Arrow，前端用 Arrow JS 的
