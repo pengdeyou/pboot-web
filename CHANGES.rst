@@ -1,3 +1,12 @@
+Version 7.1.2
+-------------
+
+-   ``tools/flask2pboot.py``：``REQUEST_METHOD_REWRITES`` 里的
+    ``"get_json(silent=True)"`` 永远匹配不上（键必须是纯方法名），删掉；改为在
+    ``visit_Call`` 里对 ``silent`` 关键字单独提示——``silent`` 的「解析失败返回
+    None」在 Pboot 没有对应项，请求体不合法时会抛异常，需要自己 try。
+    配套加了一条测试（``test_get_json_silent_is_reported``）。
+
 Version 7.1.1
 -------------
 
