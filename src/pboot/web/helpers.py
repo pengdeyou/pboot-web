@@ -69,7 +69,10 @@ async def _sync_to_async(iterator: t.Iterable[t.Any]) -> t.AsyncIterator[t.Any]:
         if close is not None:
             try:
                 close()
-            except (RuntimeError, ValueError):  # pragma: no cover - 迭代器正在别的线程里跑
+            except (
+                RuntimeError,
+                ValueError,
+            ):  # pragma: no cover - 迭代器正在别的线程里跑
                 pass
 
 
