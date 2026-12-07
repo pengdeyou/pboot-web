@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+
 from pboot import Pboot
 from pboot.web.testclient import TestClient
 

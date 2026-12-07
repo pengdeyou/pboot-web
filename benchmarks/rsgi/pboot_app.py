@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import json
+from asgi2rsgi import ASGI2RSGI
+from pboot.validator import BaseModel
 
 from pboot import Pboot
-from pboot.validator import BaseModel
-from asgi2rsgi import ASGI2RSGI
-
 
 app = Pboot(flask_context=True)
 

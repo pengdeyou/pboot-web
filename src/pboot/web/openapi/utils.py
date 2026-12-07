@@ -8,7 +8,6 @@ from typing import Any, Literal, cast
 
 from pboot.kernel.responses import JSONResponse
 from pboot.kernel.routing import BaseRoute
-
 from pboot.web import routing
 from pboot.web._compat import (
     ModelField,

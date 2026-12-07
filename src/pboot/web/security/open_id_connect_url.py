@@ -1,10 +1,9 @@
 from typing import Annotated
 
-from pboot.typing.doc import Doc
 from pboot.kernel.exceptions import HTTPException
 from pboot.kernel.requests import HTTPConnection
 from pboot.kernel.status import HTTP_401_UNAUTHORIZED
-
+from pboot.typing.doc import Doc
 from pboot.web.security.base import SecurityBase
 
 

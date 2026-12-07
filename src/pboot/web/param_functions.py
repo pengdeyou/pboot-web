@@ -2,10 +2,9 @@ import re
 from collections.abc import Callable, Sequence
 from typing import Annotated, Any, Literal
 
+from pboot.typing import deprecated
 from pboot.typing.doc import Doc
 from pboot.validator import AliasChoices, AliasPath, Discriminator
-from pboot.typing import deprecated
-
 from pboot.web import params
 from pboot.web._compat import Undefined
 from pboot.web.datastructures import _Unset
@@ -172,9 +171,7 @@ def Path(  # noqa: N802
             RegEx pattern for strings.
             """
         ),
-        deprecated(
-            "Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."
-        ),
+        deprecated("Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."),
     ] = None,
     discriminator: Annotated[
         str | Discriminator | None,
@@ -548,9 +545,7 @@ def Query(  # noqa: N802
             RegEx pattern for strings.
             """
         ),
-        deprecated(
-            "Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."
-        ),
+        deprecated("Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."),
     ] = None,
     discriminator: Annotated[
         str | Discriminator | None,
@@ -885,9 +880,7 @@ def Header(  # noqa: N802
             RegEx pattern for strings.
             """
         ),
-        deprecated(
-            "Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."
-        ),
+        deprecated("Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."),
     ] = None,
     discriminator: Annotated[
         str | Discriminator | None,
@@ -1206,9 +1199,7 @@ def Cookie(  # noqa: N802
             RegEx pattern for strings.
             """
         ),
-        deprecated(
-            "Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."
-        ),
+        deprecated("Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."),
     ] = None,
     discriminator: Annotated[
         str | Discriminator | None,
@@ -1549,9 +1540,7 @@ def Body(  # noqa: N802
             RegEx pattern for strings.
             """
         ),
-        deprecated(
-            "Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."
-        ),
+        deprecated("Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."),
     ] = None,
     discriminator: Annotated[
         str | Discriminator | None,
@@ -1880,9 +1869,7 @@ def Form(  # noqa: N802
             RegEx pattern for strings.
             """
         ),
-        deprecated(
-            "Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."
-        ),
+        deprecated("Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."),
     ] = None,
     discriminator: Annotated[
         str | Discriminator | None,
@@ -2210,9 +2197,7 @@ def File(  # noqa: N802
             RegEx pattern for strings.
             """
         ),
-        deprecated(
-            "Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."
-        ),
+        deprecated("Deprecated in Pboot 0.100.0 and Pboot v2, use `pattern` instead."),
     ] = None,
     discriminator: Annotated[
         str | Discriminator | None,

@@ -10,9 +10,9 @@ from opentelemetry._logs import SeverityNumber
 from opentelemetry.metrics import Histogram, UpDownCounter
 from opentelemetry.propagators.textmap import Getter
 from opentelemetry.trace import SpanKind, StatusCode
+
 from pboot.kernel.datastructures import Headers
 from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
-
 from pboot.web._internal.version import __version__
 from pboot.web.telemetry._api import (
     _HTTP_METHODS,

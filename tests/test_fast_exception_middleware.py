@@ -19,9 +19,9 @@ def build():
 
     @app.get("/raise-http")
     async def raise_http():
-        raise __import__("pboot.kernel.exceptions", fromlist=["HTTPException"]).HTTPException(
-            status_code=418, detail="teapot", headers={"x-tea": "1"}
-        )
+        raise __import__(
+            "pboot.kernel.exceptions", fromlist=["HTTPException"]
+        ).HTTPException(status_code=418, detail="teapot", headers={"x-tea": "1"})
 
     @app.get("/raise-boom")
     async def raise_boom():

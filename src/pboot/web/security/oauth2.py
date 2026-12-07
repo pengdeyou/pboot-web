@@ -1,9 +1,8 @@
 from typing import TYPE_CHECKING, Annotated, Any, cast
 
-from pboot.typing.doc import Doc
 from pboot.kernel.requests import HTTPConnection
 from pboot.kernel.status import HTTP_401_UNAUTHORIZED
-
+from pboot.typing.doc import Doc
 from pboot.web.exceptions import HTTPException
 from pboot.web.param_functions import Form
 from pboot.web.security.base import SecurityBase

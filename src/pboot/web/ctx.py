@@ -27,7 +27,9 @@ if t.TYPE_CHECKING:  # pragma: no cover
 _sentinel = object()
 
 #: The context variable holding the current :class:`AppContext`.
-_cv_app: contextvars.ContextVar[AppContext] = contextvars.ContextVar("pboot.web.app_ctx")
+_cv_app: contextvars.ContextVar[AppContext] = contextvars.ContextVar(
+    "pboot.web.app_ctx"
+)
 
 
 class _AppCtxGlobals:

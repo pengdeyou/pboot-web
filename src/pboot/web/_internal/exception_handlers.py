@@ -4,7 +4,6 @@ from pboot.kernel.exceptions import HTTPException
 from pboot.kernel.requests import Request
 from pboot.kernel.responses import HTMLResponse, Response
 from pboot.kernel.status import WS_1008_POLICY_VIOLATION
-
 from pboot.web._internal.json_fast import fast_json_response
 from pboot.web._internal.utils import is_body_allowed_for_status_code
 from pboot.web.encoders import jsonable_encoder

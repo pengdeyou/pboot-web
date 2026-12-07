@@ -3,8 +3,6 @@ import warnings
 from typing import TYPE_CHECKING, Any, Literal
 
 from pboot.validator.fields import FieldInfo
-
-import pboot.web
 from pboot.web._compat import (
     ModelField,
     PbootSchemaGenerationError,

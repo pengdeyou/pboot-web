@@ -11,13 +11,13 @@ cadence, so the stack can change below the API without an external schedule.
 import sys
 
 from pboot.kernel import status as status
-
 from pboot.web._internal.applications import Pboot as Pboot
 from pboot.web._internal.version import __version__ as __version__
 
 from . import app as app
 from . import json as json
 from . import logging as logging
+from ._internal.json_fast import json_bytes_response as json_bytes_response
 from .background import BackgroundTasks as BackgroundTasks
 from .blueprints import Blueprint as Blueprint
 from .config import Config as Config
@@ -45,7 +45,6 @@ from .helpers import send_file as send_file
 from .helpers import send_from_directory as send_from_directory
 from .helpers import stream_with_context as stream_with_context
 from .helpers import url_for as url_for
-from ._internal.json_fast import json_bytes_response as json_bytes_response
 from .json import jsonify as jsonify
 from .param_functions import Body as Body
 from .param_functions import Cookie as Cookie

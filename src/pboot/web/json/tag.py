@@ -49,7 +49,6 @@ from datetime import datetime
 from uuid import UUID
 
 from pboot.view.markup import Markup
-
 from pboot.web._internal.structures import http_date, parse_date
 
 from . import dumps, loads

@@ -27,7 +27,7 @@ app.register_blueprint(bp)
 
 ```python
 app.register_blueprint(bp)
-app.register_blueprint(bp, url_prefix="/v2")   # 覆盖前缀
+app.register_blueprint(bp, url_prefix="/v2")  # 覆盖前缀
 ```
 
 同一个蓝图可以注册到多个应用，也可以用不同的前缀注册多次。
@@ -39,7 +39,7 @@ app.register_blueprint(bp, url_prefix="/v2")   # 覆盖前缀
 ```python
 from pboot import url_for
 
-url_for("api.item", item_id=3)   # "/api/items/3"
+url_for("api.item", item_id=3)  # "/api/items/3"
 ```
 
 ## 嵌套蓝图
@@ -50,8 +50,7 @@ child = Blueprint("child", __name__, url_prefix="/child")
 
 
 @child.get("/items")
-async def items():
-    ...
+async def items(): ...
 
 
 parent.register_blueprint(child)
@@ -146,8 +145,7 @@ router = APIRouter(prefix="/v2", tags=["v2"])
 
 
 @router.get("/items")
-async def items():
-    ...
+async def items(): ...
 
 
 app.include_router(router)

@@ -1,8 +1,8 @@
 from typing import Annotated, Any
 
+from pboot.kernel.responses import StreamingResponse
 from pboot.typing.doc import Doc
 from pboot.validator import AfterValidator, BaseModel, Field, model_validator
-from pboot.kernel.responses import StreamingResponse
 
 # Canonical SSE event schema matching the OpenAPI 3.2 spec
 # (Section 4.14.4 "Special Considerations for Server-Sent Events")

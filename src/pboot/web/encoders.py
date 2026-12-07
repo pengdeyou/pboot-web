@@ -20,10 +20,9 @@ from uuid import UUID
 
 from pboot.typing.doc import Doc
 from pboot.validator import BaseModel
+from pboot.validator.core import PbootUndefinedType
 from pboot.validator.networks import AnyUrl, NameEmail
 from pboot.validator.types import SecretBytes, SecretStr
-from pboot.validator.core import PbootUndefinedType
-
 from pboot.web.exceptions import PbootV1NotSupportedError
 from pboot.web.types import IncEx
 

@@ -8,8 +8,8 @@
 from enum import Enum
 from typing import Any
 
-from pboot.validator import AnyUrl
 from pboot.typing import TypedDict
+from pboot.validator import AnyUrl
 
 
 class Example(TypedDict, total=False):

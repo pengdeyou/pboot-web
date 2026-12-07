@@ -7,7 +7,9 @@ from weakref import WeakKeyDictionary
 import pboot.aio.to_thread
 from pboot.aio import CancelScope, CapacityLimiter, Semaphore
 from pboot.aio.lowlevel import RunVar, checkpoint_if_cancelled
-from pboot.kernel.concurrency import iterate_in_threadpool as iterate_in_threadpool  # noqa
+from pboot.kernel.concurrency import (
+    iterate_in_threadpool as iterate_in_threadpool,  # noqa
+)
 from pboot.kernel.concurrency import run_in_threadpool as run_in_threadpool  # noqa
 from pboot.kernel.concurrency import (
     run_until_first_complete as run_until_first_complete,  # noqa

@@ -6,17 +6,40 @@
 """
 
 import sys
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:  # pragma: no cover
+    # 运行时靠下面的 __getattr__ 懒加载，类型检查期直接指向真身，
+    # 否则 mypy 只看到一个「变量」，当注解用会报 valid-type。
+    from pboot.web._internal.jinja import (
+        DispatchingJinjaLoader as DispatchingJinjaLoader,
+    )
+    from pboot.web._internal.jinja import Environment as Environment
+    from pboot.web._internal.jinja import Jinja2Templates as Jinja2Templates
+    from pboot.web._internal.jinja import render_template as render_template
+    from pboot.web._internal.jinja import (
+        render_template_string as render_template_string,
+    )
+    from pboot.web._internal.jinja import stream_template as stream_template
+    from pboot.web._internal.jinja import (
+        stream_template_string as stream_template_string,
+    )
 
 _LAZY_EXPORTS = frozenset(
     {
+        "BaseEnvironment",
+        "BaseLoader",
         "DispatchingJinjaLoader",
         "Environment",
         "Jinja2Templates",
+        "Template",
+        "TemplateNotFound",
+        "before_render_template",
         "render_template",
         "render_template_string",
         "stream_template",
         "stream_template_string",
+        "template_rendered",
     }
 )
 

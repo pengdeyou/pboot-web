@@ -222,4 +222,3 @@ $ uv run --group docs mkdocs serve
 ## 许可证
 
 BSD-3-Clause，详见 [LICENSE.txt](LICENSE.txt)。
-

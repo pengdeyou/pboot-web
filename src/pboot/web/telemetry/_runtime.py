@@ -8,10 +8,10 @@ from urllib.parse import urlsplit
 from opentelemetry import _logs, metrics, trace
 
 from pboot.aio.to_thread import run_sync
+from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
 from pboot.web._internal.logger import logger
 from pboot.web.exceptions import PbootError
 from pboot.web.telemetry._api import TelemetryConfig, _unconfigured
-from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
 
 _lock = threading.RLock()
 _owned: list[Any] = []

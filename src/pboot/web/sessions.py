@@ -8,12 +8,10 @@ import typing as t
 from collections.abc import MutableMapping
 from datetime import UTC, datetime
 
+from pboot.kernel._signer import BadSignature as BadSignature
+from pboot.kernel._signer import URLSafeTimedSerializer as URLSafeTimedSerializer
 from pboot.kernel.responses import Response
-
 from pboot.web._internal.structures import CallbackDict
-
-if t.TYPE_CHECKING:
-    from pboot.kernel._signer import URLSafeTimedSerializer
 
 from .json.tag import TaggedJSONSerializer
 
@@ -226,7 +224,6 @@ class SecureCookieSessionInterface(SessionInterface):
         if not val:
             return self.session_class()
         max_age = int(app.permanent_session_lifetime.total_seconds())
-        from pboot.kernel._signer import BadSignature
 
         try:
             data = s.loads(val, max_age=max_age)

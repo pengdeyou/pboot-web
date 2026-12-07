@@ -7,6 +7,7 @@ import sys
 import time
 
 from tools.bench_hot_path import make_scope
+
 from pboot import Pboot
 
 

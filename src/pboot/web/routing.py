@@ -36,9 +36,32 @@ from typing import Annotated, Any, Literal, Protocol, TypeVar, cast
 
 import pboot.aio
 from pboot.aio.abc import ObjectReceiveStream
+from pboot.kernel import routing
+from pboot.kernel._exception_handler import wrap_app_handling_exceptions
+from pboot.kernel._utils import get_route_path, is_async_callable
+from pboot.kernel.concurrency import iterate_in_threadpool, run_in_threadpool
+from pboot.kernel.convertors import StringConvertor
+from pboot.kernel.datastructures import URL, URLPath
+from pboot.kernel.exceptions import HTTPException
+from pboot.kernel.middleware import Middleware
+from pboot.kernel.middleware.body_limit import MAX_BODY_SIZE_SCOPE_KEY
+from pboot.kernel.requests import ClientDisconnect, Request
+from pboot.kernel.responses import (
+    JSONResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    Response,
+    StreamingResponse,
+)
+from pboot.kernel.routing import BaseRoute, Match, NoMatchFound, compile_path, get_name
+from pboot.kernel.routing import Mount as Mount  # noqa
+from pboot.kernel.staticfiles import StaticFiles
+from pboot.kernel.types import AppType, ASGIApp, Lifespan, Receive, Scope, Send
+from pboot.kernel.websockets import WebSocket
+from pboot.typing import deprecated
+from pboot.typing.doc import Doc
 from pboot.web import params
 from pboot.web._compat import ModelField, Undefined, lenient_issubclass
-from pboot.web._syncmode import sync_inline as _sync_inline
 from pboot.web._internal.body_limit import (
     get_body_limit_error,
     get_body_size_limit,
@@ -56,6 +79,7 @@ from pboot.web._internal.utils import (
     get_value_or_default,
     is_body_allowed_for_status_code,
 )
+from pboot.web._syncmode import sync_inline as _sync_inline
 from pboot.web.datastructures import Default, DefaultPlaceholder
 from pboot.web.dependencies.models import (
     Dependant,
@@ -102,30 +126,6 @@ from pboot.web.telemetry._api import (
     _validation_failed,
 )
 from pboot.web.types import DecoratedCallable, IncEx
-from pboot.kernel import routing
-from pboot.kernel._exception_handler import wrap_app_handling_exceptions
-from pboot.kernel._utils import get_route_path, is_async_callable
-from pboot.kernel.concurrency import iterate_in_threadpool, run_in_threadpool
-from pboot.kernel.convertors import StringConvertor
-from pboot.kernel.datastructures import URL, URLPath
-from pboot.kernel.exceptions import HTTPException
-from pboot.kernel.middleware import Middleware
-from pboot.kernel.middleware.body_limit import MAX_BODY_SIZE_SCOPE_KEY
-from pboot.kernel.requests import ClientDisconnect, Request
-from pboot.kernel.responses import (
-    JSONResponse,
-    PlainTextResponse,
-    RedirectResponse,
-    Response,
-    StreamingResponse,
-)
-from pboot.kernel.routing import BaseRoute, Match, NoMatchFound, compile_path, get_name
-from pboot.kernel.routing import Mount as Mount  # noqa
-from pboot.kernel.staticfiles import StaticFiles
-from pboot.kernel.types import AppType, ASGIApp, Lifespan, Receive, Scope, Send
-from pboot.kernel.websockets import WebSocket
-from pboot.typing import deprecated
-from pboot.typing.doc import Doc
 
 
 async def _dispatch_route_exception(
@@ -206,7 +206,9 @@ def request_response(
                 if extensions:
                     fast_response = extensions.get("pboot.fast_response")
                     if fast_response is not None:
-                        fast_response(response.status_code, response.raw_headers, response.body)
+                        fast_response(
+                            response.status_code, response.raw_headers, response.body
+                        )
                         return
                 await send(
                     {

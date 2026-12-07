@@ -109,8 +109,8 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 配置也可以来自环境变量与文件：
 
 ```python
-app.config.from_prefixed_env()          # 读 PBOOT_ 前缀的环境变量
-app.config.from_pyfile("config.py")      # 读 Python 文件
+app.config.from_prefixed_env()  # 读 PBOOT_ 前缀的环境变量
+app.config.from_pyfile("config.py")  # 读 Python 文件
 app.config.from_object("myapp.config")  # 读模块的写变量
 ```
 

@@ -1,9 +1,8 @@
 from collections.abc import Callable, Iterable, Mapping
 from typing import Annotated, Any, Literal, Optional, Union
 
-from pboot.validator import AnyUrl, BaseModel, Field, GetJsonSchemaHandler
 from pboot.typing import deprecated as typing_deprecated
-
+from pboot.validator import AnyUrl, BaseModel, Field, GetJsonSchemaHandler
 from pboot.web._compat import with_info_plain_validator_function
 from pboot.web._internal.logger import logger
 from pboot.web.openapi._types import APIKeyIn as APIKeyIn

@@ -22,7 +22,7 @@ from urllib.parse import quote, urlencode
 
 from pboot.kernel.datastructures import MutableHeaders
 from pboot.kernel.exceptions import HTTPException
-from pboot.kernel.requests import Request as PbootRequest
+from pboot.kernel.requests import Request as KernelRequest
 from pboot.kernel.responses import Response
 from pboot.kernel.staticfiles import StaticFiles
 from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
@@ -208,7 +208,10 @@ class PbootAPIRoute(APIRoute):
         #: 该路由是不是 Flask 风格（决定错误响应是 HTML 还是 JSON）
         self.pboot_flask_style: bool = False
 
-    def _pboot_hook_lists(self, app):
+    def _pboot_hook_lists(
+        self,
+        app: Pboot,
+    ) -> tuple[list[t.Any], list[t.Any], list[t.Any]]:
         """注册期把 before/after/url_value 钩子拍平成三个列表，请求期只做遍历。"""
         names = tuple(getattr(self, "pboot_blueprints", []) or ())
         fp = (
@@ -220,14 +223,14 @@ class PbootAPIRoute(APIRoute):
         )
         cache = getattr(self, "_pboot_hook_cache", None)
         if cache is not None and cache[0] == fp:
-            return cache[1]
-        url_pre: list = []
-        before: list = []
+            return t.cast("tuple[list[t.Any], list[t.Any], list[t.Any]]", cache[1])
+        url_pre: list[t.Any] = []
+        before: list[t.Any] = []
         for name in (None, *names):
             url_pre.extend(app.url_value_preprocessors.get(name, ()))
         for name in (None, *names):
             before.extend(app.before_request_funcs.get(name, ()))
-        after: list = []
+        after: list[t.Any] = []
         for name in (None, *names):
             after.extend(reversed(app.after_request_funcs.get(name, ())))
         lists = (url_pre, before, after)
@@ -236,7 +239,7 @@ class PbootAPIRoute(APIRoute):
 
     def get_route_handler(
         self,
-    ) -> t.Callable[[PbootRequest], t.Coroutine[t.Any, t.Any, Response]]:
+    ) -> t.Callable[[KernelRequest], t.Coroutine[t.Any, t.Any, Response]]:
         original_route_handler = super().get_route_handler()
         # 把"这条路由不需要 request/function 两个 AsyncExitStack"的判断透传出去，
         # 否则外层 request_response 会照样每请求建两个栈。
@@ -244,7 +247,7 @@ class PbootAPIRoute(APIRoute):
         # 留着没有包装的原始处理器，flask_context 关掉时可以把下面这层包装整个拆掉。
         self._pboot_raw_handler = original_route_handler
 
-        async def pboot_route_handler(request: PbootRequest) -> Response:
+        async def pboot_route_handler(request: KernelRequest) -> Response:
             response: Response | None = None
 
             app = request.scope.get("app")
@@ -301,7 +304,7 @@ class PbootAPIRoute(APIRoute):
 
             return response
 
-        pboot_route_handler._pboot_needs_stacks = needs_stacks  # ty: ignore[unresolved-attribute]
+        t.cast("t.Any", pboot_route_handler)._pboot_needs_stacks = needs_stacks
         return pboot_route_handler
 
     def _pboot_use_direct_handler(self) -> bool:
@@ -319,7 +322,8 @@ class PbootAPIRoute(APIRoute):
         raw = getattr(self, "_pboot_raw_handler", None)
         if raw is None:  # pragma: no cover - 自定义 route 覆写了 get_route_handler
             return False
-        from ..routing import request_response, wrap_app_with_body_limit
+        from .._internal.body_limit import wrap_app_with_body_limit
+        from ..routing import request_response
 
         self.app = wrap_app_with_body_limit(
             request_response(raw, stacks=getattr(raw, "_pboot_needs_stacks", True)),
@@ -540,10 +544,10 @@ class _LazyJinjaEnvironment:
 
     __slots__ = ()
 
-    def __get__(self, obj: object, objtype: type | None = None) -> type:
+    def __get__(self, obj: object, objtype: type | None = None) -> type[t.Any]:
         from ..templating import Environment
 
-        return Environment
+        return t.cast("type[t.Any]", Environment)
 
 
 class PbootCompatMixin:
@@ -610,7 +614,7 @@ class PbootCompatMixin:
     response_class: t.ClassVar[t.Any] = PbootResponse
 
     #: The Jinja environment class used to render templates.
-    jinja_environment: t.ClassVar[type[t.Any]] = _LazyJinjaEnvironment()
+    jinja_environment: t.ClassVar[t.Any] = _LazyJinjaEnvironment()
 
     #: The default options passed to the Jinja environment.
     jinja_options: t.ClassVar[dict[str, t.Any]] = {}
@@ -702,7 +706,7 @@ class PbootCompatMixin:
         if flask_context:
             self.add_middleware(PbootContextMiddleware)
 
-        from ..cli import AppGroup
+        from pboot.cli import AppGroup
 
         #: The command group of the application, extensions can register
         #: their own commands with ``@app.cli.command()``.
@@ -1431,7 +1435,11 @@ class PbootCompatMixin:
 
                 query_string = urlencode(pairs).encode()
             elif isinstance(query_string, (list, tuple)):
-                pairs = [(key, str(value)) for key, value in query_string if value is not None]
+                pairs = [
+                    (key, str(value))
+                    for key, value in query_string
+                    if value is not None
+                ]
                 query_string = urlencode(pairs).encode()
         else:
             query_string = b""

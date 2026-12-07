@@ -4,12 +4,11 @@ from dataclasses import dataclass, field
 from time import time_ns
 from typing import TYPE_CHECKING, Annotated, Any
 
-from pboot.typing.doc import Doc
 from pboot.kernel.exceptions import HTTPException, WebSocketException
 from pboot.kernel.requests import Request
 from pboot.kernel.websockets import WebSocket, WebSocketDisconnect
 from pboot.typing import TypedDict
-
+from pboot.typing.doc import Doc
 from pboot.web.exceptions import RequestValidationError, WebSocketRequestValidationError
 
 if TYPE_CHECKING:
@@ -219,7 +218,9 @@ def _validation_failed(
     if request_telemetry.logger is not None:
         from opentelemetry._logs import SeverityNumber
 
-        attributes: dict[str, Any] = {"pboot.web.validation.error_count": len(exc.errors())}
+        attributes: dict[str, Any] = {
+            "pboot.web.validation.error_count": len(exc.errors())
+        }
         if request_telemetry.route is not None:
             attributes["http.route"] = request_telemetry.route
         request_telemetry.logger.emit(

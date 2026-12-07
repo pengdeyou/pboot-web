@@ -93,7 +93,6 @@ async def _drive(app: Any, base_scope: dict, iters: int, body: bytes) -> float:
     async def send(message: dict) -> None:
         return None
 
-    loop = asyncio.get_running_loop()
     # warm up
     for _ in range(min(2000, iters)):
         await app(dict(base_scope), receive, send)
@@ -120,8 +119,12 @@ def bench(name: str, app: Pboot, scope: dict, iters: int, body: bytes = b"") -> 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("-n", "--iters", type=int, default=50000)
-    parser.add_argument("--routes", type=int, default=0, help="extra parameterless routes")
-    parser.add_argument("--json", action="store_true", help="emit machine readable result")
+    parser.add_argument(
+        "--routes", type=int, default=0, help="extra parameterless routes"
+    )
+    parser.add_argument(
+        "--json", action="store_true", help="emit machine readable result"
+    )
     args = parser.parse_args()
 
     app = build_app(args.routes)
@@ -130,7 +133,9 @@ def main() -> int:
 
     results = {}
     results["json"] = bench("GET /json", app, make_scope("/json"), args.iters)
-    results["param"] = bench("GET /items/{id}", app, make_scope("/items/42"), args.iters)
+    results["param"] = bench(
+        "GET /items/{id}", app, make_scope("/items/42"), args.iters
+    )
     results["echo"] = bench(
         "POST /echo (dict body)",
         app,

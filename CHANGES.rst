@@ -1,3 +1,33 @@
+Version 7.0.3
+-------------
+
+-   ``mypy`` is clean again (was 31 errors in 6 files), so the ``Type check``
+    step in CI passes for the first time:
+
+    -   ``pboot.web.templating`` is a lazy facade; under ``TYPE_CHECKING`` it now
+        forwards the real classes from ``pboot.web._internal.jinja`` so mypy stops
+        reading ``Environment`` as an untyped variable.
+    -   ``flask_compat`` annotates the hook cache, imports ``wrap_app_with_body_limit``
+        from its defining module, and types the route wrapper against the kernel
+        ``Request`` so the override stays compatible with ``APIRoute``.
+    -   ``pboot-cli`` 2.0.2 ships ``py.typed`` and ``pboot-typing`` 2.0.1 turns
+        ``Self`` / ``Never`` into real aliases; both floors are bumped here.
+
+-   ``tools/check_flask_api.py`` resolves submodules as ``pboot.web.X`` and probes
+    lazy names with ``getattr``; it no longer reports a screenful of false
+    differences. ``pboot.web.sessions`` re-exports ``BadSignature`` and
+    ``URLSafeTimedSerializer``, ``pboot.web.templating`` re-exports ``Template``,
+    ``TemplateNotFound``, ``BaseLoader``, ``BaseEnvironment`` and the two render
+    signals, matching Flask.
+
+-   ``[rsgi]`` extra asks for ``pboot>=7.0.2``: 7.0.1 published no Windows wheel,
+    so ``pip install pboot[rsgi]`` on Windows fell back to the sdist and tried to
+    compile the unix-only server code.
+
+-   ``pre-commit`` is green: ruff/isort fixes, ``codespell`` learns ``convertor``
+    (a routing identifier, not prose), and the benchmark scripts stop tripping
+    ``E402``.
+
 Version 7.0.2
 -------------
 

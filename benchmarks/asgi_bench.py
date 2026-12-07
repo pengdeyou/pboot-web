@@ -13,9 +13,9 @@ import sys
 import time
 from typing import Any
 
-from pboot import Pboot
 from pboot.validator import BaseModel
 
+from pboot import Pboot
 
 app = Pboot(flask_context=True)
 
@@ -111,7 +111,9 @@ async def bench(name: str, method: str, path: str, body: bytes, n: int) -> None:
             await call(scope, body)
         samples.append((time.perf_counter() - t0) / n)
     best = min(samples)
-    print(f"{name:<22} {best * 1e6:8.2f} us/op  {1 / best:>10,.0f} op/s  median {statistics.median(samples) * 1e6:8.2f}")
+    print(
+        f"{name:<22} {best * 1e6:8.2f} us/op  {1 / best:>10,.0f} op/s  median {statistics.median(samples) * 1e6:8.2f}"
+    )
 
 
 async def lifespan_up() -> None:

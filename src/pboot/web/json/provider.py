@@ -15,7 +15,6 @@ import weakref
 from datetime import date
 
 from pboot.kernel.responses import JSONResponse, Response
-
 from pboot.web._internal.structures import http_date
 
 if t.TYPE_CHECKING:  # pragma: no cover

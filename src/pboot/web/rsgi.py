@@ -72,6 +72,7 @@ def _json_headers(body: bytes) -> list[tuple[bytes, bytes]]:
         (b"content-type", b"application/json"),
     ]
 
+
 #: ``PBOOT_RSGI_ENTRY=0`` 关掉「跳过 ``Pboot.__call__``」的捷径（排查用）。
 _NO_ENTRY_SKIP = os.environ.get("PBOOT_RSGI_ENTRY") == "0"
 
@@ -86,9 +87,8 @@ _NO_NATIVE = os.environ.get("PBOOT_RSGI_NATIVE") == "0"
 
 
 def _decode_headers(headers: list[tuple[bytes, bytes]]) -> list[tuple[str, str]]:
-    return [
-        (key.decode(_LATIN_1), value.decode(_LATIN_1)) for key, value in headers
-    ]
+    return [(key.decode(_LATIN_1), value.decode(_LATIN_1)) for key, value in headers]
+
 
 #: RSGI WebSocket message kinds (``granian.rsgi.WebsocketMessageType``).
 _WS_CLOSE = 0
@@ -191,9 +191,7 @@ def build_scope(
         "path": path,
         "raw_path": scope.path_bytes if has_path_bytes else path.encode("utf-8"),
         "query_string": (
-            scope.query_bytes
-            if has_query_bytes
-            else scope.query_string.encode("ascii")
+            scope.query_bytes if has_query_bytes else scope.query_string.encode("ascii")
         ),
         "headers": headers,
         "state": {},
@@ -291,7 +289,9 @@ class _Send:
         cls = proto.__class__
         fast = _FAST_PROTO.get(cls)
         if fast is None:
-            fast = _FAST_PROTO[cls] = getattr(proto, "response_bytes_b", None) is not None
+            fast = _FAST_PROTO[cls] = (
+                getattr(proto, "response_bytes_b", None) is not None
+            )
         self._fast = fast
         if fast and not _NO_JSON:
             json_fast = _FAST_JSON.get(cls)
@@ -596,7 +596,7 @@ async def handle(app: Any, scope: Any, proto: Any) -> None:
             path = scope.path
             root_path = app.root_path
             if root_path and path.startswith(root_path):
-                path = path[len(root_path):] or "/"
+                path = path[len(root_path) :] or "/"
             method = scope.method
             entry = table.get((method, path))
             if entry is None and method == "HEAD":

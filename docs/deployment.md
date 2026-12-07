@@ -30,7 +30,7 @@ RSGI 下请求和响应都是原生调用：请求体读一次，普通响应一
 内部不阻塞的处理器可以打开内联执行，省掉这次交接：
 
 ```python
-app = Pboot(sync_inline=True)   # 或者 PBOOT_SYNC_INLINE=1
+app = Pboot(sync_inline=True)  # 或者 PBOOT_SYNC_INLINE=1
 ```
 
 打开后 `def` 处理器直接跑在事件循环里，实测 17k → 36k rps，与 `async def` 持平。
@@ -128,7 +128,7 @@ $ export PBOOT_SECRET_KEY=$(openssl rand -hex 32)
 ```
 
 ```python
-app.config.from_prefixed_env()   # 读取 PBOOT_ 前缀的环境变量
+app.config.from_prefixed_env()  # 读取 PBOOT_ 前缀的环境变量
 ```
 
 常用配置：
@@ -146,7 +146,7 @@ app.config.from_prefixed_env()   # 读取 PBOOT_ 前缀的环境变量
 生产环境建议给请求体加一个上限，避免大包拖垮服务：
 
 ```python
-app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024   # 16 MB
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB
 ```
 
 也可以在创建应用时用构造参数（优先级更高）：
@@ -168,8 +168,7 @@ app = Pboot(__name__)
 
 
 @app.on_event("shutdown")
-async def shutdown():
-    ...
+async def shutdown(): ...
 ```
 
 ## 后台任务

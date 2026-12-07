@@ -6,10 +6,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import is_dataclass
 from typing import Annotated, Any, TypeGuard, TypeVar, Union, get_args, get_origin
 
+from pboot.kernel.datastructures import UploadFile
 from pboot.validator import BaseModel
 from pboot.validator.version import API_LEVEL as VALIDATOR_API_LEVEL
-from pboot.kernel.datastructures import UploadFile
-
 from pboot.web.types import UnionType
 
 _T = TypeVar("_T")
@@ -23,7 +22,9 @@ WithArgsTypes: tuple[Any, ...] = (
 
 # validator 的 VERSION 是它自己的版本线；这里拿到的是校验层的 API 级别
 # （core schema 对应的版本号），特性门控按它判断。
-VALIDATOR_API_LEVEL_MINOR_TUPLE = tuple(int(x) for x in VALIDATOR_API_LEVEL.split(".")[:2])
+VALIDATOR_API_LEVEL_MINOR_TUPLE = tuple(
+    int(x) for x in VALIDATOR_API_LEVEL.split(".")[:2]
+)
 
 
 sequence_annotation_to_type = {

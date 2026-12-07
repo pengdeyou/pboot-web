@@ -169,6 +169,7 @@ def test_flask_context_on_keeps_the_compat_wrapper():
         assert client.get("/x").json() == {"ok": True}
     assert calls == ["before"]
 
+
 def test_operation_for_skips_the_otel_lookup_without_telemetry(monkeypatch):
     """没有遥测时不该去查 OTel 上下文（那是每请求一次 contextvars 查询）。"""
     from pboot.web.telemetry import _api

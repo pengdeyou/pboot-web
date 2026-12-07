@@ -61,7 +61,9 @@ class Signal:
         """
         return self._receivers
 
-    def connect(self, receiver: Receiver, sender: Any = None, weak: bool = True) -> Receiver:
+    def connect(
+        self, receiver: Receiver, sender: Any = None, weak: bool = True
+    ) -> Receiver:
         """Subscribe ``receiver`` to this signal, optionally for one sender."""
         for wrapper, existing_sender in self._receivers:
             if existing_sender is sender and wrapper() is receiver:
@@ -96,7 +98,10 @@ class Signal:
 
     def send(self, sender: Any, /, **kwargs: Any) -> list[tuple[Receiver, Any]]:
         """Call every receiver; returns ``[(receiver, return value)]``."""
-        return [(receiver, receiver(sender, **kwargs)) for receiver in list(self.receivers_for(sender))]
+        return [
+            (receiver, receiver(sender, **kwargs))
+            for receiver in list(self.receivers_for(sender))
+        ]
 
     @contextmanager
     def connected_to(self, receiver: Receiver, sender: Any = None) -> Iterator[None]:

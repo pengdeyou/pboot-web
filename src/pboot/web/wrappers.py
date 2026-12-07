@@ -18,7 +18,7 @@ from pboot.kernel.responses import Response as PbootResponse
 from .datastructures import Args
 
 if t.TYPE_CHECKING:  # pragma: no cover
-    from pboot.kernel.datastructures import QueryParams
+    pass
 
 
 class Request(PbootRequest):

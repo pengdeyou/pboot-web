@@ -1,10 +1,10 @@
 from collections.abc import Mapping, Sequence
 from typing import Annotated, Any, TypedDict
 
-from pboot.typing.doc import Doc
-from pboot.validator import BaseModel, create_model
 from pboot.kernel.exceptions import HTTPException as PbootHTTPException
 from pboot.kernel.exceptions import WebSocketException as PbootWebSocketException
+from pboot.typing.doc import Doc
+from pboot.validator import BaseModel, create_model
 
 
 class EndpointContext(TypedDict, total=False):

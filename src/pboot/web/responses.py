@@ -9,7 +9,6 @@ from pboot.kernel.responses import RedirectResponse as RedirectResponse  # noqa
 from pboot.kernel.responses import Response as Response  # noqa
 from pboot.kernel.responses import StreamingResponse as StreamingResponse  # noqa
 from pboot.typing import deprecated
-
 from pboot.web.exceptions import PbootDeprecationWarning
 from pboot.web.sse import EventSourceResponse as EventSourceResponse  # noqa
 

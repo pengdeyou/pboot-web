@@ -682,7 +682,9 @@ def test_template_and_static_folder_arguments(tmp_dir):
     (tmp_dir / "static").mkdir()
     (tmp_dir / "static" / "a.css").write_text("body{}", encoding="utf-8")
 
-    application = Pboot("pboot_docs_example", flask_context=True,
+    application = Pboot(
+        "pboot_docs_example",
+        flask_context=True,
         template_folder=str(tmp_dir / "templates"),
         static_folder=str(tmp_dir / "static"),
         static_url_path="/assets",

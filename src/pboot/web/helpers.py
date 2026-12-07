@@ -8,7 +8,6 @@ import typing as t
 from urllib.parse import quote
 
 from pboot.kernel.datastructures import MutableHeaders
-from .exceptions import HTTPException
 from pboot.kernel.responses import (
     FileResponse,
     RedirectResponse,
@@ -16,6 +15,7 @@ from pboot.kernel.responses import (
     StreamingResponse,
 )
 
+from .exceptions import HTTPException
 from .globals import current_app, get_current_app, session
 from .json.provider import DefaultJSONProvider
 from .signals import message_flashed

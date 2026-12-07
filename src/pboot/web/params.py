@@ -5,10 +5,9 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Annotated, Any, Literal
 
+from pboot.typing import deprecated
 from pboot.validator import AliasChoices, AliasPath, Discriminator
 from pboot.validator.fields import FieldInfo
-from pboot.typing import deprecated
-
 from pboot.web.concurrency import _DependencyConcurrency
 from pboot.web.exceptions import PbootDeprecationWarning
 from pboot.web.openapi._types import Example

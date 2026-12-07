@@ -54,6 +54,8 @@ KNOWN_DIFFERENCES: set[str] = {
     "wsgi_app",
     # 顶层名字：Flask 改名为 Pboot
     "Flask",
+    # Flask 的 sansio 分层（无 IO 的核心）在这里就是 pboot.web 本身，没有单独模块
+    "sansio",
 }
 
 #: 只在 Flask 内部使用的名字，不属于公开 API
@@ -151,6 +153,33 @@ def public_names(obj: t.Any) -> set[str]:
     return {name for name in dir(obj) if not name.startswith("_")}
 
 
+def resolves(obj: t.Any, name: str) -> bool:
+    """``name`` 能不能从 ``obj`` 上取到。
+
+    有些名字由模块级 ``__getattr__`` 惰性提供（``pboot.render_template``、
+    ``pboot.templating.Environment``），``dir()`` 里没有，但 ``getattr`` 有。
+    """
+    try:
+        getattr(obj, name)
+    except AttributeError:
+        return False
+    return True
+
+
+def import_pboot_module(name: str) -> t.Any | None:
+    """按 ``pboot.web.X`` → ``pboot.X`` 的顺序找子模块。
+
+    运行时的子模块都挂在 ``pboot.web`` 下面（``pboot`` 顶层只转出名字），
+    所以直接按 ``pboot.X`` 找会全军覆没。
+    """
+    for candidate in (f"pboot.web.{name}", f"pboot.{name}"):
+        try:
+            return importlib.import_module(candidate)
+        except ImportError:
+            continue
+    return None
+
+
 def main() -> int:
     try:
         import flask
@@ -163,20 +192,24 @@ def main() -> int:
 
     differences: list[str] = []
 
-    # 1) 顶层导出
-    for name in sorted(public_names(flask) - public_names(core)):
+    # 1) 顶层导出。Flask 把子模块名（helpers/templating/...）也算在顶层，
+    #    pboot 只在 pboot.web 下暴露子模块，这类名字单独放过。
+    #    用 getattr 探而不是 dir()：模板与 CLI 相关名字是惰性转出的，dir() 看不到。
+    for name in sorted(public_names(flask) - public_names(pboot)):
         if name in KNOWN_DIFFERENCES or name in IGNORED_NAMES:
+            continue
+        if resolves(pboot, name) or import_pboot_module(name) is not None:
             continue
         differences.append(f"pboot 顶层缺少 {name}")
 
     # 2) 应用类
-    for name in sorted(public_names(flask.Flask) - public_names(core.Pboot)):
+    for name in sorted(public_names(flask.Flask) - public_names(pboot.Pboot)):
         if name in KNOWN_DIFFERENCES or name in IGNORED_NAMES:
             continue
         differences.append(f"pboot.Pboot 缺少 {name}")
 
     # 3) 蓝图类
-    for name in sorted(public_names(flask.Blueprint) - public_names(core.Blueprint)):
+    for name in sorted(public_names(flask.Blueprint) - public_names(pboot.Blueprint)):
         if name in KNOWN_DIFFERENCES or name in IGNORED_NAMES:
             continue
         differences.append(f"pboot.Blueprint 缺少 {name}")
@@ -188,14 +221,15 @@ def main() -> int:
         except ImportError:  # pragma: no cover
             continue
 
-        try:
-            pboot_module = importlib.import_module(f"pboot.{module}")
-        except ImportError:
+        pboot_module = import_pboot_module(module)
+        if pboot_module is None:
             differences.append(f"pboot.{module} 模块不存在")
             continue
 
         for name in sorted(public_names(flask_module) - public_names(pboot_module)):
             if name in KNOWN_DIFFERENCES or name in IGNORED_NAMES:
+                continue
+            if resolves(pboot_module, name):
                 continue
             differences.append(f"pboot.{module} 缺少 {name}")
 

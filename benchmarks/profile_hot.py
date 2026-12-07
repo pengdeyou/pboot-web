@@ -8,13 +8,15 @@ import pstats
 import sys
 
 sys.argv = ["x", "1"]
-import importlib.util
-from pathlib import Path
+import importlib.util  # noqa: E402
+from pathlib import Path  # noqa: E402
 
 here = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("asgi_bench", here / "asgi_bench.py")
 bench = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(bench)  # runs nothing heavy; the module's main() is under __main__
+spec.loader.exec_module(
+    bench
+)  # runs nothing heavy; the module's main() is under __main__
 
 
 async def main() -> None:

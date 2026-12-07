@@ -1,9 +1,8 @@
 import json
 from typing import Annotated, Any
 
-from pboot.typing.doc import Doc
 from pboot.kernel.responses import HTMLResponse
-
+from pboot.typing.doc import Doc
 from pboot.web.encoders import jsonable_encoder
 
 

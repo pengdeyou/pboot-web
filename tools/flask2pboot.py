@@ -469,7 +469,9 @@ class Migrator(ast.NodeVisitor):
         while i > start and self.source[i] in " \t\r\n":
             i -= 1
         # 最后一个实参后面已经有逗号时不能再补一个，否则 f(a, , b=1) 不合法。
-        text = " flask_context=True" if self.source[i] == "," else ", flask_context=True"
+        text = (
+            " flask_context=True" if self.source[i] == "," else ", flask_context=True"
+        )
         self.report.edits.append(
             Edit(close, close, text, "补上 flask_context=True（Flask 风格应用需要）")
         )

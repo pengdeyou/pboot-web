@@ -13,9 +13,9 @@ spec = importlib.util.spec_from_file_location("asgi_bench", here / "asgi_bench.p
 bench = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bench)
 
+from pboot.web import routing  # noqa: E402
 from pboot.web._internal import flask_compat  # noqa: E402
 from pboot.web.middleware import errors, exceptions  # noqa: E402
-from pboot.web import routing  # noqa: E402
 
 
 async def main() -> None:
@@ -26,7 +26,11 @@ async def main() -> None:
 
     prof = LineProfiler()
     prof.add_function(flask_compat.PbootContextMiddleware.__call__)
-    prof.add_function(errors.__dict__.get("ServerErrorTelemetryMiddleware", errors).__call__ if hasattr(errors, "ServerErrorTelemetryMiddleware") else errors.__dict__[list(errors.__dict__)[0]].__call__)
+    prof.add_function(
+        errors.__dict__.get("ServerErrorTelemetryMiddleware", errors).__call__
+        if hasattr(errors, "ServerErrorTelemetryMiddleware")
+        else errors.__dict__[list(errors.__dict__)[0]].__call__
+    )
     for name in ("ServerErrorTelemetryMiddleware", "ExceptionExitStackMiddleware"):
         cls = getattr(exceptions, name, None) or getattr(errors, name, None)
         if cls is not None:

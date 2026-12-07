@@ -1,6 +1,6 @@
 [project]
 name = "pboot-web"
-version = "7.0.2"
+version = "7.0.3"
 description = "An ASGI/RSGI web framework with a Flask-style API and a FastAPI-style typed layer."
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -23,11 +23,11 @@ classifiers = [
 requires-python = ">=3.11"
 dependencies = [
     "pboot-kernel>=4.0.0",
-    "pboot-typing>=2.0.0",
+    "pboot-typing>=2.0.1",
     "pboot-aio>=5.0.1",
     "pboot-validator>=3.0.2",
     "pboot-view>=5.0.0",
-    "pboot-cli>=2.0.1",
+    "pboot-cli>=2.0.2",
 ]
 
 keywords = [
@@ -48,7 +48,7 @@ standard = [
     "email-validator>=2.0.0",
 ]
 # pboot 服务器的 RSGI 原生接口；`pboot-web run` 默认走它
-rsgi = ["pboot>=7.0.1"]
+rsgi = ["pboot>=7.0.2"]
 dotenv = ["python-dotenv"]
 # 只有配置了 telemetry 的应用才需要它，默认不装
 otel = ["opentelemetry-api>=1.44.0"]
@@ -214,6 +214,6 @@ keep-runtime-typing = true
 
 [tool.codespell]
 # te 是 pboot.typing 的别名; dependant 沿用与依赖注入相关的既有拼写
-ignore-words-list = "te,dependant,re-used"
+ignore-words-list = "te,dependant,re-used,convertor,convertors"
 # 本地构建出来的文档站点不用检查
 skip = "site,./site,./.venv,./dist,uv.lock"

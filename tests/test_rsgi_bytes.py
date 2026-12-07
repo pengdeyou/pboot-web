@@ -112,7 +112,6 @@ class StrProto:
         self.calls.append("str")
         self.status, self.headers, self.body = status, headers, body.encode()
 
-
     def response_stream(self, status, headers):  # pragma: no cover
         raise AssertionError("streaming is not used in these tests")
 

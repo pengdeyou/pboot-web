@@ -36,9 +36,9 @@ app.config["SECRET_KEY_FALLBACKS"] = ["旧密钥"]
 ## Cookie 属性
 
 ```python
-app.config["SESSION_COOKIE_SECURE"] = True     # 只走 HTTPS
+app.config["SESSION_COOKIE_SECURE"] = True  # 只走 HTTPS
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"  # 默认 None，跨站场景按需设置
-app.config["SESSION_COOKIE_HTTPONLY"] = True   # 默认 True
+app.config["SESSION_COOKIE_HTTPONLY"] = True  # 默认 True
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
 ```
 
@@ -59,6 +59,7 @@ app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
 ```python
 from pboot import send_from_directory
+
 
 @app.route("/download/<name>")
 async def download(name):

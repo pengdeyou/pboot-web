@@ -20,6 +20,7 @@ from pboot.kernel.middleware.errors import ServerErrorMiddleware
 from pboot.kernel.requests import Request
 from pboot.kernel.types import Receive, Scope, Send
 
+
 def _record_exception(scope: Scope, exc: Exception) -> None:
     """把异常记到当前 span 上。
 
@@ -33,7 +34,7 @@ def _record_exception(scope: Scope, exc: Exception) -> None:
     _asgi._exception(scope=scope, exc=exc)
 
 
-from pboot.web.middleware.exceptions import _RESPONSE_STARTED_KEY
+from pboot.web.middleware.exceptions import _RESPONSE_STARTED_KEY  # noqa: E402
 
 
 class ServerErrorTelemetryMiddleware(ServerErrorMiddleware):

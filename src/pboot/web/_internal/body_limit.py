@@ -6,7 +6,6 @@ from pboot.kernel.middleware.body_limit import (
 )
 from pboot.kernel.requests import Request
 from pboot.kernel.types import ASGIApp, Message, Receive, Scope, Send
-
 from pboot.web._internal.exception_handlers import http_exception_handler
 
 # PbootApp has no public exception types for these two middleware signals.

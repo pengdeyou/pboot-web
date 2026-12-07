@@ -38,10 +38,10 @@ def test_debughelpers_module():
 
 def test_sansio_aliases():
     from pboot.web._internal.applications import Pboot
-    from pboot.web.blueprints import Blueprint
     from pboot.web._internal.sansio.app import App
     from pboot.web._internal.sansio.blueprints import SansioBlueprint
     from pboot.web._internal.sansio.scaffold import Scaffold
+    from pboot.web.blueprints import Blueprint
 
     assert App is Pboot
     assert SansioBlueprint is Blueprint

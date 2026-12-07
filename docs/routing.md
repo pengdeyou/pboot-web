@@ -7,8 +7,7 @@
 ```python
 @app.get("/items")
 @app.post("/items")
-async def items():
-    ...
+async def items(): ...
 ```
 
 可用方法：`get`、`post`、`put`、`patch`、`delete`、`head`、`options`、`trace`、`query`。
@@ -17,15 +16,14 @@ async def items():
 
 ```python
 @app.route("/items", methods=["GET", "POST"])
-async def items():
-    ...
+async def items(): ...
 ```
 
 也可以直接注册函数：
 
 ```python
-async def items():
-    ...
+async def items(): ...
+
 
 app.add_url_rule("/items", "items", items)
 ```
@@ -46,8 +44,7 @@ FastAPI 风格用 `{}` 加类型标注：
 
 ```python
 @app.get("/items/{item_id}")
-async def read_item(item_id: int):
-    ...
+async def read_item(item_id: int): ...
 ```
 
 ## 请求参数
@@ -56,8 +53,7 @@ async def read_item(item_id: int):
 
 ```python
 @app.get("/items/{item_id}")
-async def read_item(item_id: int):
-    ...
+async def read_item(item_id: int): ...
 ```
 
 ### 查询参数
@@ -69,16 +65,14 @@ from pboot import Query
 
 
 @app.get("/search")
-async def search(q: Annotated[str, Query(max_length=50)] = "", page: int = 1):
-    ...
+async def search(q: Annotated[str, Query(max_length=50)] = "", page: int = 1): ...
 ```
 
 也可以直接用 `Query` 作为默认值：
 
 ```python
 @app.get("/search")
-async def search(q: str | None = Query(None, description="关键词")):
-    ...
+async def search(q: str | None = Query(None, description="关键词")): ...
 ```
 
 ### 请求体
@@ -108,8 +102,7 @@ from pboot import File, Form, UploadFile
 
 
 @app.post("/upload")
-async def upload(name: str = Form(...), file: UploadFile = File(...)):
-    ...
+async def upload(name: str = Form(...), file: UploadFile = File(...)): ...
 ```
 
 ## 依赖注入
@@ -145,8 +138,7 @@ Flask 风格路由不使用依赖注入，路径参数直接作为关键字参�
 
 ```python
 @app.route("/items/<int:item_id>")
-async def read_item(item_id, request):
-    ...
+async def read_item(item_id, request): ...
 ```
 
 ## 响应
@@ -238,14 +230,13 @@ async def send(tasks: BackgroundTasks):
 
 ```python
 @app.get("/items/{item_id}", name="item")
-async def read_item(item_id: int):
-    ...
+async def read_item(item_id: int): ...
 ```
 
 ```python
 from pboot import url_for
 
-url_for("item", item_id=3)   # "/items/3"
+url_for("item", item_id=3)  # "/items/3"
 ```
 
 蓝图里的路由端点名是 `蓝图名.视图名`，例如 `url_for("api.item", item_id=3)`。

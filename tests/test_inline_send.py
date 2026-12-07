@@ -8,8 +8,9 @@
 import asyncio
 import json
 
-from pboot import Pboot
 from pboot.kernel.responses import JSONResponse
+
+from pboot import Pboot
 
 
 def make_scope(path: str, method: str = "GET") -> dict:
@@ -64,9 +65,7 @@ def test_inline_send_matches_json_response():
     async def send(message):
         expected.append(message)
 
-    asyncio.run(
-        JSONResponse(data)(make_scope("/json"), None, send)
-    )
+    asyncio.run(JSONResponse(data)(make_scope("/json"), None, send))
     assert messages[0]["status"] == expected[0]["status"] == 200
     assert messages[0]["headers"] == expected[0]["headers"]
     assert messages[1]["body"] == expected[1]["body"] == expected_body

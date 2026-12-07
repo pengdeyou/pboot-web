@@ -58,12 +58,12 @@ from pboot import Pboot
 app = Pboot(__name__, flask_context=True)  # 用到下面的 Flask 风格路由才需要
 
 
-@app.get("/api/users/{user_id}")          # FastAPI 风格
+@app.get("/api/users/{user_id}")  # FastAPI 风格
 async def read_user(user_id: int):
     return {"user_id": user_id}
 
 
-@app.route("/hello/<name>")                # Flask 风格
+@app.route("/hello/<name>")  # Flask 风格
 async def hello(name):
     return f"Hello {name}!"
 ```

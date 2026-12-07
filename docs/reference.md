@@ -176,6 +176,7 @@ Pboot 4.0 的应用类保留 Flask 3.x 的绝大部分公开方法，
 ```python
 from pboot import send_from_directory
 
+
 @app.route("/download/<name>")
 async def download(name):
     return send_from_directory("/var/www/uploads", name)
@@ -194,6 +195,7 @@ async def download(name):
 ```python
 from pboot import send_from_directory
 
+
 @app.route("/download/<name>")
 async def download(name):
     return send_from_directory("/var/www/uploads", name)
@@ -203,17 +205,48 @@ async def download(name):
 
 ```python
 from pboot import (
-    Pboot, Blueprint, APIRouter,
-    current_app, g, request, session,
-    render_template, render_template_string, stream_template,
-    jsonify, make_response, redirect, abort, url_for,
-    flash, get_flashed_messages, send_file, send_from_directory,
-    has_app_context, has_request_context, after_this_request,
+    Pboot,
+    Blueprint,
+    APIRouter,
+    current_app,
+    g,
+    request,
+    session,
+    render_template,
+    render_template_string,
+    stream_template,
+    jsonify,
+    make_response,
+    redirect,
+    abort,
+    url_for,
+    flash,
+    get_flashed_messages,
+    send_file,
+    send_from_directory,
+    has_app_context,
+    has_request_context,
+    after_this_request,
     copy_current_request_context,
-    Depends, HTTPException, BackgroundTasks, UploadFile,
-    Body, Cookie, File, Form, Header, Path, Query, Security,
-    Request, Response, View, MethodView, Jinja2Templates,
-    EventSourceResponse, ServerSentEvent,
+    Depends,
+    HTTPException,
+    BackgroundTasks,
+    UploadFile,
+    Body,
+    Cookie,
+    File,
+    Form,
+    Header,
+    Path,
+    Query,
+    Security,
+    Request,
+    Response,
+    View,
+    MethodView,
+    Jinja2Templates,
+    EventSourceResponse,
+    ServerSentEvent,
 )
 ```
 
@@ -224,9 +257,11 @@ from pboot import (
 ```python
 from pboot import EventSourceResponse, ServerSentEvent, WebSocket
 
+
 @app.get("/events", response_class=EventSourceResponse)
 async def events():
     yield ServerSentEvent(data={"count": 3})
+
 
 @app.websocket("/ws")
 async def ws(websocket: WebSocket):

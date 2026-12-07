@@ -1,10 +1,9 @@
 from collections.abc import Callable
 from typing import Annotated, Any
 
-from pboot.typing.doc import Doc
 from pboot.kernel.background import BackgroundTasks as PbootBackgroundTasks
 from pboot.typing import ParamSpec
-
+from pboot.typing.doc import Doc
 from pboot.web.telemetry._api import _operation
 
 P = ParamSpec("P")

@@ -5,7 +5,7 @@
 Flask 风格的请求上下文是**按需开启**的，因为它每请求要多花约 11 µs：
 
 ```python
-app = Pboot(__name__)                     # 默认不开：`@app.get`、`Depends` 照常可用
+app = Pboot(__name__)  # 默认不开：`@app.get`、`Depends` 照常可用
 app = Pboot(__name__, flask_context=True)  # 需要 request 代理、g、钩子、session 时
 ```
 
@@ -66,10 +66,10 @@ async def load_user():
 ```python
 @app.route("/items", methods=["POST"])
 async def create():
-    data = await request.json()      # 解析 JSON 请求体
-    form = await request.form()      # 解析表单
+    data = await request.json()  # 解析 JSON 请求体
+    form = await request.form()  # 解析表单
     values = await request.values()  # 查询参数 + 表单
-    body = await request.body()      # 原始字节
+    body = await request.body()  # 原始字节
 ```
 
 常用属性：
@@ -211,8 +211,7 @@ from pboot.web.signals import request_started, request_finished
 
 
 @request_started.connect
-def on_started(sender, **extra):
-    ...
+def on_started(sender, **extra): ...
 ```
 
 内置信号：`request_started`、`request_finished`、`request_tearing_down`、
