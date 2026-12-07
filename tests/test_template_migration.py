@@ -11,7 +11,8 @@ from pathlib import Path
 
 import pboot.view as view
 import pytest
-from pboot import Pboot, Jinja2Templates, Request
+
+from pboot import Jinja2Templates, Pboot, Request
 
 
 def test_view_engine_exports_expected_names():

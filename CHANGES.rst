@@ -1,3 +1,10 @@
+Version 7.1.5
+-------------
+
+-   7.1.4 里新增的两个文件（``docs/migration-from-jinja2.md``、
+    ``tests/test_template_migration.py``）少了结尾换行，``end-of-file-fixer`` 在 CI 上
+    报红。补上。
+
 Version 7.1.4
 -------------
 
