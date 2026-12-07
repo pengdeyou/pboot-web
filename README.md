@@ -187,7 +187,8 @@ $ python tools/flask2pboot.py --apply myproject/  # 写入
 | `PBOOT_SKIP_DOTENV` | 跳过 `.pbootenv` / `.env` 加载 |
 
 > 端口与主机请用 `--port` / `--host` 命令行参数指定。
-> 从 Flask 迁移请查阅 [迁移指南](docs/migration-from-flask.md)。
+> 从 Flask 或 FastAPI 迁移请查阅[迁移指南](docs/migration-from-flask.md)，FastAPI 项目
+> 另见[从 FastAPI 迁移](docs/migration-from-fastapi.md)。
 
 ## 文档
 
@@ -209,10 +210,9 @@ $ uv run --group docs mkdocs serve
 | [测试](docs/testing.md) | 测试客户端与 pytest 集成 |
 | [部署](docs/deployment.md) | 服务器、多进程、代理、配置 |
 | [安全](docs/security.md) | 密钥、Cookie、请求体限制、文件下载 |
-| [API 速查](docs/reference.md) | Flask 3.x → Pboot 4.x 对照表 |
-| [迁移指南](docs/migration-from-flask.md) | 从 Flask / Pboot 3.x 迁移 |
-| [升级说明](docs/upgrade-from-flask.md) | Flask 项目升级到 Pboot |
-| [升级说明](docs/upgrade-from-fastapi.md) | FastAPI 项目升级到 Pboot |
+| [API 速查](docs/reference.md) | 常用 API 一览 |
+| [从 Flask 迁移](docs/migration-from-flask.md) | 改写工具、请求体异步化、不兼容清单 |
+| [从 FastAPI 迁移](docs/migration-from-fastapi.md) | 换包路径、换校验层、响应与中间件差异 |
 
 ## 参与贡献
 

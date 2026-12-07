@@ -71,4 +71,6 @@ nav:
   - 安全: security.md
   - API 速查: reference.md
   - 代码结构: module-layout.md
+  - 从 Flask 迁移: migration-from-flask.md
+  - 从 FastAPI 迁移: migration-from-fastapi.md
   - 升级到 6.0: upgrade-to-6.md

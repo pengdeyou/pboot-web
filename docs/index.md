@@ -17,18 +17,9 @@ Pboot 是一个 ASGI/RSGI Web 框架，提供上下文风格与标注风格两�
 | [部署](deployment.md) | 三种服务器接口、多进程、挂载子路径、后台任务 |
 | [安全](security.md) | 密钥、Cookie、请求体限制、文件下载与 CSRF |
 | [API 速查](reference.md) | 常用 API 一览 |
+| [从 Flask 迁移](migration-from-flask.md) | Flask 项目改过来要做的事与不兼容清单 |
+| [从 FastAPI 迁移](migration-from-fastapi.md) | FastAPI 项目换包、换校验层的差异 |
 | [升级到 6.0](upgrade-to-6.md) | 包名改为 `core` / `kernel` / `validator` / `view` 的迁移说明 |
-
-## 本地阅读
-
-文档用 mkdocs 组织，在仓库根目录执行：
-
-```console
-$ uv sync --group docs
-$ uv run --group docs mkdocs serve
-```
-
-浏览器打开 <http://127.0.0.1:8000/> 即可。
 
 ## 本地阅读
 

@@ -1,3 +1,19 @@
+Version 7.1.1
+-------------
+
+-   **补上两份迁移文档**：``docs/migration-from-flask.md`` 与
+    ``docs/migration-from-fastapi.md``。前者按「先跑 ``tools/flask2pboot.py`` →
+    开 ``flask_context`` → 请求体加 ``await`` → 删 Werkzeug 专有 API → 换部署」的顺序
+    讲，附不兼容 API 对照表与检查清单；后者列了 import 映射、``pboot.validator``
+    与 pydantic 的边界（外部模型会报 ``ForeignModelError``，不会静默降级）、
+    以及五处字节级行为差异。README 里指向两个不存在的升级说明的链接一并修掉。
+-   **把文档里的差异钉成测试**：``tests/test_migration_docs.py`` 锁住六条——
+    FastAPI 风格 JSON 无结尾换行、Flask 风格多一个换行、``redirect`` 默认 302、
+    未匹配的 404 是 JSON 而 Flask 风格 ``abort`` 是 HTML、``static/`` 自动挂载优先于
+    同前缀的 ``mount()``、同步生成器直接返回即分块。
+-   顺手去掉 ``docs/index.md`` 里重复的「本地阅读」段与 ``docs/reference.md`` 里
+    重复的「文件与下载」段。
+
 Version 7.1.0
 -------------
 

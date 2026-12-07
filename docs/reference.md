@@ -182,24 +182,6 @@ async def download(name):
     return send_from_directory("/var/www/uploads", name)
 ```
 
-## 文件与下载
-
-| API | 说明 |
-| --- | --- |
-| `send_file(path, mimetype=None, as_attachment=False, download_name=None)` | 发送文件，路径或文件对象；默认内联展示 |
-| `send_from_directory(directory, path, ...)` | 发送目录下的文件，**不允许**访问目录之外 |
-| `safe_join(directory, *paths)` | 安全拼接路径，越界时抛 404 |
-
-`send_from_directory` 可以直接使用用户输入，不会被 `../` 之类的路径穿越：
-
-```python
-from pboot import send_from_directory
-
-
-@app.route("/download/<name>")
-async def download(name):
-    return send_from_directory("/var/www/uploads", name)
-```
 
 ## 顶层导出
 
