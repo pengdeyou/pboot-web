@@ -17,6 +17,7 @@ from pboot.web._internal.version import __version__ as __version__
 from . import app as app
 from . import json as json
 from . import logging as logging
+from ._internal.arrow_fast import arrow_bytes_response as arrow_bytes_response
 from ._internal.json_fast import json_bytes_response as json_bytes_response
 from .background import BackgroundTasks as BackgroundTasks
 from .blueprints import Blueprint as Blueprint

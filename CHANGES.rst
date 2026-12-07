@@ -1,3 +1,14 @@
+Version 7.0.5
+-------------
+
+-   New ``arrow_bytes_response(body)``: hand it an Arrow IPC stream and it emits
+    the bytes unchanged with ``content-type: application/vnd.apache.arrow.stream``.
+    Same fixed-header trick as ``json_bytes_response``, so no
+    ``MutableHeaders`` rebuild per request. Pair it with
+    ``pbatis.core.query_arrow()`` and the browser reads it back with
+    ``tableFromIPC(await res.arrayBuffer())`` — the JSON encode/decode step drops
+    out of the picture entirely.
+
 Version 7.0.4
 -------------
 
