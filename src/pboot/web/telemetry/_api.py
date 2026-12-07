@@ -12,8 +12,8 @@ from pboot.typing.doc import Doc
 from pboot.web.exceptions import RequestValidationError, WebSocketRequestValidationError
 
 if TYPE_CHECKING:
-    from opentelemetry._logs import Logger, LoggerProvider
     from opentelemetry.context import Context
+    from opentelemetry.logs import Logger, LoggerProvider
     from opentelemetry.metrics import MeterProvider
     from opentelemetry.trace import Span, Tracer, TracerProvider
 
@@ -216,7 +216,7 @@ def _validation_failed(
             request_telemetry.data.body = exc.body
         request_telemetry.data.errors = exc.errors()
     if request_telemetry.logger is not None:
-        from opentelemetry._logs import SeverityNumber
+        from pboot.web.telemetry._otel_logs import SeverityNumber
 
         attributes: dict[str, Any] = {
             "pboot.web.validation.error_count": len(exc.errors())

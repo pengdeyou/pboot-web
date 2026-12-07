@@ -1,3 +1,12 @@
+Version 7.0.4
+-------------
+
+-   ``opentelemetry._logs`` is gone from the import path: 1.46 renamed it to
+    ``opentelemetry.logs`` and the old module warns on import, which under
+    ``filterwarnings = error`` broke collection of the telemetry tests on every
+    CI job. ``telemetry/_otel_logs.py`` prefers the new module and falls back to
+    the old one with the warning suppressed, so 1.44–1.46 all work.
+
 Version 7.0.3
 -------------
 

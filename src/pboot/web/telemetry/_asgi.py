@@ -4,9 +4,8 @@ from time import perf_counter, time_ns
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from opentelemetry import _logs, metrics, propagate, trace
 from opentelemetry import context as otel_context
-from opentelemetry._logs import SeverityNumber
+from opentelemetry import metrics, propagate, trace
 from opentelemetry.metrics import Histogram, UpDownCounter
 from opentelemetry.propagators.textmap import Getter
 from opentelemetry.trace import SpanKind, StatusCode
@@ -23,6 +22,8 @@ from pboot.web.telemetry._api import (
     _RequestTelemetry,
     _unconfigured,
 )
+from pboot.web.telemetry._otel_logs import SeverityNumber
+from pboot.web.telemetry._otel_logs import logs as _logs
 
 _DURATION_BUCKETS = (
     0.005,
