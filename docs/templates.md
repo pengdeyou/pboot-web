@@ -2,6 +2,8 @@
 
 Pboot 用自带的模板引擎 `pboot.view` 渲染模板，模板目录默认是应用根目录下的 `templates/`。
 
+从 Jinja2 过来的项目看 [从 Jinja2 迁移](migration-from-jinja2.md)：模板文件不用改，换 import 即可。
+
 ## 渲染
 
 ```python
@@ -114,12 +116,13 @@ async def stream():
 也可以直接用 `Jinja2Templates`：
 
 ```python
-from pboot import Jinja2Templates
+from pboot import Jinja2Templates, Request
 
 templates = Jinja2Templates(directory="templates")
 
 
 @app.get("/items")
 async def items(request: Request):
-    return templates.TemplateResponse("items.html", {"request": request})
+    # request 放第一位；老的 ("items.html", {"request": ...}) 写法会报 TypeError
+    return templates.TemplateResponse(request, "items.html", {"items": []})
 ```

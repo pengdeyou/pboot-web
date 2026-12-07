@@ -1,3 +1,19 @@
+Version 7.1.4
+-------------
+
+-   **补上 ``docs/migration-from-jinja2.md``**：模板引擎换 ``pboot.view`` 的迁移说明。
+    import 对照表（含 ``"jinja2.ext.i18n"`` 这类字符串扩展名）、``Markup`` 改从
+    ``pboot.view.markup`` 拿（``markupsafe.Markup`` 靠 ``__html__`` 协议仍能混用，
+    但 ``isinstance`` 判断要改）、模板文件与过滤器集合一致、字节码缓存前缀
+    ``__jinja2_`` → ``__view_``、应用里必须 ``flask_context=True``、流式模板按路由风格
+    的两种行为、冷导入 120 ms vs 139 ms。
+-   **修 ``docs/templates.md`` 的 ``Jinja2Templates`` 示例**：``TemplateResponse`` 要
+    ``(request, name, context)``，原来那个 ``("items.html", {"request": ...})`` 写法实测
+    抛 ``TypeError: unhashable type: 'dict'``。
+-   新增 ``tests/test_template_migration.py``（6 条）钉住文档里的行为：导出名字齐全、
+    ``Markup`` 在 ``pboot.view.markup``、缓存文件名前缀、无上下文时先报上下文、
+    流式模板在两种路由风格下的结果、``TemplateResponse`` 的老签名会失败。
+
 Version 7.1.3
 -------------
 
