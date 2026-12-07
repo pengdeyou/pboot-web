@@ -171,11 +171,11 @@ REQUEST_ATTR_REWRITES: dict[str, str] = {
 }
 
 #: 请求体读取方法：方法名 → 改写后的表达式
+#: 键必须是纯方法名——调用处的名字是 ``func.attr``，带括号的键永远匹配不上。
 REQUEST_METHOD_REWRITES: dict[str, str] = {
     "get_json": "await request.json()",
     "get_data": "await request.body()",
     "get_form": "await request.form()",
-    "get_json(silent=True)": "await request.json()",
 }
 
 #: 需要手工处理的 Flask / Werkzeug 专有 API
@@ -442,6 +442,15 @@ class Migrator(ast.NodeVisitor):
                     self.report.note_manual(
                         f"第 {node.lineno} 行：request.{name}() 带参数，"
                         "请手工确认改写结果"
+                    )
+                if name == "get_json" and any(
+                    kw.arg == "silent" for kw in node.keywords
+                ):
+                    # silent=True 在 Flask 里表示「解析失败不报错，返回 None」，
+                    # Pboot 的 request.json() 没有这个开关，必须让人知道语义变了。
+                    self.report.note_manual(
+                        f"第 {node.lineno} 行：get_json(silent=True) 的 silent 语义"
+                        "没有对应项，请求体不合法时会抛异常，请手工处理"
                     )
             elif name in REQUEST_ATTR_REWRITES:
                 # 已经是方法调用：request.form() → await request.form()

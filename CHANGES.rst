@@ -13,6 +13,9 @@ Version 7.1.1
     同前缀的 ``mount()``、同步生成器直接返回即分块。
 -   顺手去掉 ``docs/index.md`` 里重复的「本地阅读」段与 ``docs/reference.md`` 里
     重复的「文件与下载」段。
+-   ``tools/flask2pboot.py`` 清掉一条永远匹配不上的规则（``"get_json(silent=True)"``
+    这个键根本不是方法名），并给 ``get_json(silent=True)`` 单独加一条手工提示：
+    ``silent`` 的「解析失败返回 None」在 Pboot 里没有对应项，请求体不合法时会抛异常。
 
 Version 7.1.0
 -------------

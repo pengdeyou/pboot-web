@@ -211,3 +211,23 @@ def test_cli_apply_writes_the_file(f2p, tmp_dir):
     written = module_path.read_text(encoding="utf-8")
     assert "from pboot import Pboot" in written
     assert "async def login():" in written
+
+
+def test_get_json_silent_is_reported(f2p, tmp_dir):
+    """silent=True 的语义没有对应项，必须出现在手工处理清单里。"""
+    source = """from flask import Flask, request
+
+app = Flask(__name__)
+
+
+@app.post("/x")
+def x():
+    return request.get_json(silent=True)
+"""
+    path = tmp_dir / "app.py"
+    path.write_text(source, encoding="utf-8")
+
+    new_source, report = f2p.migrate_source(source, path)
+
+    assert "await request.json()" in new_source
+    assert any("silent" in note for note in report.manual)
