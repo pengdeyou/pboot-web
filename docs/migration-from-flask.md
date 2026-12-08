@@ -132,7 +132,7 @@ async def api(item_id: int): ...
 
 | 原写法 | 替代 |
 | --- | --- |
-| `app.wsgi_app` | 直接把 `app` 交给 ASGI 服务器 |
+| `app.wsgi_app` | 直接把 `app` 交给 ASGI 服务器；只能在 WSGI 服务器下时用 `app.wsgi_app`（PEP 3333 适配器） |
 | `app.url_map` / `url_map_class` / `url_rule_class` | `app.routes` |
 | `app.create_url_adapter(request)` | `app.url_path_for(name, **params)` |
 | `app.dispatch_request` / `full_dispatch_request` / `finalize_request` | 由 ASGI 中间件与路由处理器接管 |

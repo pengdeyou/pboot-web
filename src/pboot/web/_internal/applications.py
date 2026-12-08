@@ -1210,6 +1210,28 @@ class Pboot(PbootCompatMixin, PbootApp):
 
         return int(value)
 
+    @property
+    def wsgi_app(self) -> Callable[..., Any]:
+        """The application as a PEP 3333 WSGI callable.
+
+        For WSGI-only servers (gunicorn's sync worker, waitress, mod_wsgi)::
+
+            from pboot.web.wsgi import wsgi_app
+
+            application = wsgi_app(app)
+
+        The adapter buffers the response body and does not run lifespan events;
+        RSGI/ASGI remain the interfaces to use for streaming and startup hooks.
+        """
+        adapter = getattr(self, "_wsgi_adapter", None)
+
+        if adapter is None:
+            from pboot.web.wsgi import WSGIAdapter
+
+            adapter = self._wsgi_adapter = WSGIAdapter(self)
+
+        return adapter
+
     def build_middleware_stack(self) -> ASGIApp:
         # Duplicate/override from PbootApp to add AsyncExitStackMiddleware
         # inside of ExceptionMiddleware, inside of custom user middlewares

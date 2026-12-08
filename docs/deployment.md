@@ -4,6 +4,10 @@ Pboot 同时实现两种服务器接口：同一个 `app` 对象交给 `pboot`�
 运行时）就是 RSGI 应用（对象上直接有 `__rsgi__`），交给任何 ASGI 容器就是标准
 ASGI 应用，都不需要额外的适配层。
 
+只认 WSGI 的服务器（gunicorn 的 sync worker、waitress、mod_wsgi、uWSGI）也能跑，
+但要经过 `pboot.web.wsgi` 这一层适配，见下面「WSGI 服务器」。两条原生接口仍然是
+首选：WSGI 模式下每个请求占一个线程、响应整体缓冲、没有 lifespan。
+
 ## pboot 运行时（RSGI，默认）
 
 ```console
@@ -78,6 +82,61 @@ $ pboot-web --app app:app run --interface asgi --host 0.0.0.0 --port 8000 --work
 ```console
 $ gunicorn app:app -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000 -w 4
 ```
+
+## WSGI 服务器
+
+迁不走的老环境只给 WSGI 时，用适配器把 `app` 包一层。写一个模块，例如 `wsgi.py`：
+
+```python
+from app import app            # 你自己的 pboot 应用
+from pboot.web.wsgi import wsgi_app
+
+application = wsgi_app(app)
+```
+
+然后按服务器的习惯起：
+
+```console
+$ gunicorn wsgi:application -b 0.0.0.0:8000 -w 8          # sync worker
+$ waitress-serve --listen=0.0.0.0:8000 wsgi:application    # 多线程
+$ pboot-web --app app:app run --interface wsgi              # 本地调试用
+```
+
+`pboot-web run --interface wsgi` 是标准库 `wsgiref` 的线程化服务器，只用于本地；
+它单进程、HTTP/1.0、没有 `--reload`，`--workers` 大于 1 会直接报错。
+
+适配器做的事很少：把 environ 翻成 ASGI 的 `scope`，请求体按 `CONTENT_LENGTH` 读，
+`receive()`/`send()` 接到 WSGI 的输入和 `start_response`。三个实现细节决定了它的行为：
+
+| 行为 | 说明 |
+| --- | --- |
+| 每线程一个事件循环 | 请求在调用线程自己的循环上跑，第一次用到时创建，之后复用 |
+| 就绪回调直跑 | 处理器不用等 I/O 时绕过 `run_until_complete()` 的 select，只在真等待时才退回正常循环 |
+| 响应整体缓冲 | 先收齐 body 再 `start_response`，缺 `Content-Length` 时由适配器补上 |
+| HEAD / 204 / 304 | HEAD 保留头、body 置空；204/304 去掉 `Content-Length` |
+| 逐跳头 | `Connection`、`Transfer-Encoding` 这类按 PEP 3333 丢掉 |
+
+实测（本机 macOS、16 核，`ab -k -c 64 -n 40000` 打一个返回 `{"ok":true,"n":42}` 的路由）：
+
+| 配置 | 请求/秒 |
+| --- | --- |
+| pboot + gunicorn 8 sync worker（WSGI） | 3359 |
+| 同样 8 worker 的纯 WSGI 空壳应用 | 3449 |
+| pboot + uvicorn 8 worker（ASGI） | 6386 |
+
+适配器本身的开销（同进程预热后取中位数，一次 JSON 请求）：ASGI 直调 13µs，走 WSGI
+适配 65µs。65µs 里最大的一块曾经是 `run_until_complete()` 每请求进出一次事件循环——
+macOS 上光是空 select 就要 80~150µs，所以加了「就绪回调直跑」的快路径，从 200µs 降到
+65µs。跨线程把请求交给一个公共循环反而更慢（实测 349µs），没采用。
+
+WSGI 模式下拿不到的东西，选之前先确认不需要：
+
+| 能力 | WSGI 模式 |
+| --- | --- |
+| lifespan / `on_event` | ✗ 不触发，启动时要做的事改成首次使用就绪 |
+| 流式响应 / SSE | ✗ 响应整体缓冲后才发 |
+| WebSocket | ✗ WSGI 没有这个概念，另开 ASGI/RSGI 端口 |
+| 客户端断开检测 | ✗ `receive()` 拿不到 disconnect，请求体读完就一直等 |
 
 ## 挂载在子路径
 

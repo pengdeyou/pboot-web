@@ -1,3 +1,23 @@
+Version 7.2.0
+-------------
+
+-   **新增 WSGI 模式**：``pboot.web.wsgi.WSGIAdapter`` / ``wsgi_app(app)`` 把 pboot 应用
+    包成 PEP 3333 可调用对象，gunicorn 的 sync worker、waitress、mod_wsgi 都能加载；
+    ``app.wsgi_app`` 直接拿到同一个适配器。``pboot-web run --interface wsgi`` 之前只是
+    文档里写了、argparse 的 choices 里没有，现在真的能用。
+-   适配器按线程复用事件循环，并加了一条「就绪回调直跑」的快路径：处理器不用等 I/O 时
+    不进 ``run_until_complete()`` 的 select。单请求开销从 200µs 降到 65µs（ASGI 直调
+    13µs）；端到端 8 worker 3359 req/s，同配置纯 WSGI 空壳是 3449 req/s。
+-   行为按 PEP 3333 钉住：响应整体缓冲后补 ``Content-Length``、HEAD 保留头清空 body、
+    204/304 去掉 ``Content-Length``、逐跳头丢掉、``receive()`` 在请求体读完后挂起等
+    disconnect（不制造假断开）。
+-   文档：``docs/deployment.md`` 新增「WSGI 服务器」一节（用法、实测数字、拿不到的
+    能力清单），``docs/cli.md`` 补 ``--interface wsgi`` 的真实行为，``docs/reference.md``
+    与 ``docs/migration-from-flask.md`` 里「WSGI 已不适用」的说法改掉。
+-   新增 ``tests/test_wsgi_adapter.py``（15 条）：状态/头/请求体、HEAD、204、流式缓冲、
+    逐跳头、异常与 debug 页、真等 I/O、线程循环复用，以及挂在 ``wsgiref`` 上 4 个线程
+    并发请求。
+
 Version 7.1.5
 -------------
 

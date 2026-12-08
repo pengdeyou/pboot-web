@@ -151,7 +151,7 @@ Pboot 4.0 的应用类保留 Flask 3.x 的绝大部分公开方法，
 
 | API | 原因 | 替代 |
 | --- | --- | --- |
-| `app.wsgi_app` | WSGI 已不适用 | 直接把应用交给 ASGI 服务器 |
+| `app.wsgi_app` | 不是 Flask 的实现，而是 PEP 3333 适配器 | 交给 ASGI/RSGI 服务器；WSGI 服务器下用 `app.wsgi_app` |
 | `app.url_map` / `url_map_class` / `url_rule_class` | Werkzeug 路由表 | pboot 路由表，`app.routes` |
 | `app.create_url_adapter(request)` | Werkzeug 适配器 | `app.url_path_for(name, **params)` |
 | `app.raise_routing_exception` / `inject_url_defaults` / `handle_url_build_error` | Werkzeug 内部 | `app.url_for` 会直接抛 `BuildError` |

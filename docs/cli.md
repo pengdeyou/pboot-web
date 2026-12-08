@@ -57,6 +57,16 @@ $ pip install pboot                       # 运行时
 $ pboot-web run --interface asgi          # 走标准 ASGI 三参数协议
 ```
 
+只认 WSGI 的服务器 / 本地验证 WSGI 适配器时用 `--interface wsgi`：
+
+```console
+$ pboot-web --app app:app run --interface wsgi
+```
+
+这条走标准库 `wsgiref` 的线程化服务器：单进程、HTTP/1.0，`--workers` 大于 1 与
+`--reload` 会直接报错。生产请用 gunicorn 的 sync worker 或 waitress 加载
+`wsgi:application`，见[部署](deployment.md)里的「WSGI 服务器」一节。
+
 `--reload` 和多进程都要按名字重新导入应用，所以 `--app` 要写成可导入的形式。
 
 ## routes
