@@ -1,4 +1,4 @@
-"""Adapter that lets an ASGI 3 application run behind Granian's RSGI interface."""
+"""Adapter that lets an ASGI 3 application run behind the pboot server's RSGI interface."""
 
 from __future__ import annotations
 

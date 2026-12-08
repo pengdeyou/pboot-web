@@ -1,3 +1,12 @@
+Version 7.2.3
+-------------
+
+-   清掉服务器运行时的上游名字残留：``pboot.web.rsgi.serve()`` 不再 ``from granian``
+    （那个包已经不存在，调用必然抛错），改为按 ``pboot.server.Pboot`` →
+    ``pboot_server.Pboot`` 解析后端；模块文档里 "Granian's RSGI interface"
+    改成"pboot 服务器的原生接口"，示例命令改回 ``pboot app:app``。
+-   顺带修 ``tests/test_telemetry_providers.py`` 末尾缺换行。
+
 Version 7.2.2
 -------------
 

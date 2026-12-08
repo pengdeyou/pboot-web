@@ -1,24 +1,21 @@
-"""Granian's RSGI interface, implemented natively.
+"""RSGI：pboot 服务器的原生接口，由 ``Pboot`` 直接实现。
 
-RSGI is Granian's own server protocol: the server hands the application one
-``scope`` object and one ``protocol`` object, and the application answers with a
-single ``proto.response_*`` call. There is no ``receive()``/``send()`` message
-round trip, so a framework that speaks RSGI avoids the ASGI adapter (one Python
-call and a message dict per event) that otherwise sits between Granian and the
-application.
+服务器把一个 ``scope`` 对象和一个 ``protocol`` 对象交给应用，应用用一次
+``proto.response_*`` 回答。没有 ``receive()``/``send()`` 的消息往返，所以直接说
+RSGI 的应用省掉了 ASGI 适配层（每个事件一次 Python 调用 + 一个消息 dict）。
 
-``Pboot`` implements the interface itself, which means::
+``Pboot`` 自己实现这个接口，所以::
 
-    granian --interface rsgi app:app
+    pboot app:app
 
-serves a pboot application directly; no ``ASGI2RSGI`` wrapper object, no
-``rsgi = ...`` alias in the app module.
+就能直接服务一个 pboot 应用；不需要 ``ASGI2RSGI`` 包装对象，也不需要在应用模块里
+写 ``rsgi = ...`` 别名。
 
 Differences from the ASGI interface, all of them RSGI's own:
 
-* RSGI has no lifespan protocol. Startup and shutdown ride on Granian's
-  ``__rsgi_init__`` / ``__rsgi_del__`` hooks, which run in each worker process
-  on that worker's event loop. ``lifespan=`` and ``@app.on_event("startup")``
+* RSGI 没有 lifespan 协议。启动与关闭挂在服务器的
+  ``__rsgi_init__`` / ``__rsgi_del__`` 钩子上，它们在每个 worker 进程
+  各自的 event loop 上执行。``lifespan=`` 与 ``@app.on_event("startup")``
   therefore still run once per worker, after the loop exists and before the
   worker accepts connections.
 * The request body can only be read as a whole (``await proto()``).
@@ -90,7 +87,7 @@ def _decode_headers(headers: list[tuple[bytes, bytes]]) -> list[tuple[str, str]]
     return [(key.decode(_LATIN_1), value.decode(_LATIN_1)) for key, value in headers]
 
 
-#: RSGI WebSocket message kinds (``granian.rsgi.WebsocketMessageType``).
+#: RSGI WebSocket 消息类型（与服务器 ``pboot.server.rsgi.WebsocketMessageType`` 一致）。
 _WS_CLOSE = 0
 _WS_BYTES = 1
 _WS_STRING = 2
@@ -248,7 +245,7 @@ async def _stream_write(stream: Any, body: bytes | memoryview) -> None:
     """Write one chunk, surfacing a dropped client the way ASGI servers do."""
     try:
         await stream.send_bytes(body)
-    except Exception as exc:  # noqa: BLE001 - granian 用自定义异常类型
+    except Exception as exc:  # noqa: BLE001 - 服务器抛的是自定义异常类型
         if type(exc).__name__ == "RSGIProtocolClosed":
             raise OSError("client disconnected") from None
         raise
@@ -410,7 +407,7 @@ class _Send:
         proto = self._proto
         empty = not body or self._method == "HEAD"
         if empty:
-            # Granian drops the body of a HEAD response anyway; not passing it
+            # HEAD 响应的 body 服务器本来就会丢掉；不传它也少一次拷贝
             # keeps the copy out of the hot path.
             if self._fast:
                 proto.response_empty_b(self._status, self._headers_bytes)
@@ -608,7 +605,7 @@ async def handle(app: Any, scope: Any, proto: Any) -> None:
 
 
 class _Lifespan:
-    """Drive pboot's ASGI lifespan context from Granian's worker hooks."""
+    """Drive pboot's ASGI lifespan context from the server's worker hooks."""
 
     __slots__ = ("_app", "_started", "_stop", "_finished", "_task", "_error")
 
@@ -676,7 +673,7 @@ def _lifespan_for(app: Any) -> _Lifespan:
 
 
 def _run_hook(coroutine: Any, loop: Any) -> Any:
-    """Run a coroutine to completion from Granian's synchronous worker hooks."""
+    """Run a coroutine to completion from the server's synchronous worker hooks."""
     try:
         running = asyncio.get_running_loop()
     except RuntimeError:
@@ -706,6 +703,27 @@ def shutdown(app: Any, loop: Any) -> None:
     _run_hook(lifespan.shutdown(), loop)
 
 
+_SERVER_BACKENDS = (("pboot.server", "Pboot"), ("pboot_server", "Pboot"))
+
+
+def _server_backend() -> Any:
+    """找到本机装着的服务器运行时，并用它自己的 ``Interfaces`` 枚举。"""
+    import importlib
+
+    for module_name, class_name in _SERVER_BACKENDS:
+        try:
+            module = importlib.import_module(module_name)
+            interfaces = importlib.import_module(f"{module_name}.constants").Interfaces
+        except ImportError:
+            continue
+        server = getattr(module, class_name, None)
+        if server is not None:
+            return server, interfaces
+    raise RuntimeError(
+        'RSGI 需要 pboot 服务器运行时：安装它用 "pip install pboot"。'
+    )
+
+
 def serve(
     app: Any,
     *,
@@ -720,19 +738,12 @@ def serve(
     import_string: str | None = None,
     factory: bool = False,
 ) -> None:
-    """Run ``app`` on Granian, RSGI by default.
+    """Run ``app`` on the pboot server, RSGI by default.
 
-    Granian loads the application per worker process, so anything beyond a
-    single worker - or ``--reload`` - needs ``import_string`` ("module:app").
+    服务器按 worker 进程各自加载应用，所以多 worker 或 ``--reload`` 时必须给
+    ``import_string``（"module:app"）。
     """
-    try:
-        from granian import Granian
-        from granian.constants import Interfaces
-    except ImportError as exc:  # pragma: no cover - 取决于安装的可选依赖
-        raise RuntimeError(
-            'The "granian" package is required to serve a pboot application over RSGI. '
-            'Install it with "pip install pboot[rsgi]".'
-        ) from exc
+    Server, Interfaces = _server_backend()
 
     if root_path:
         app.root_path = root_path
@@ -741,13 +752,12 @@ def serve(
     target = import_string
     if target is None and (workers > 1 or reload):
         raise RuntimeError(
-            "Granian loads the application by import string; pass import_string=... "
-            "to run more than one worker or with reload."
+            "服务器按 import string 加载应用；多 worker 或 reload 时要传 import_string=..."
         )
     if target is None:
-        loader = lambda _target: app  # noqa: E731 - Granian 的签名就是一个参数
+        loader = lambda _target: app  # noqa: E731 - 服务器要的签名就是一个参数
 
-    server = Granian(
+    server = Server(
         target=target or "app:app",
         address=host,
         port=port,

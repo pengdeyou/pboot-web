@@ -1,4 +1,4 @@
-"""The pboot benchmark app, exposed for granian (ASGI and RSGI)."""
+"""The pboot benchmark app, exposed for the pboot server (ASGI and RSGI)."""
 
 from __future__ import annotations
 

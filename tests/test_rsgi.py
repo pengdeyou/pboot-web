@@ -14,7 +14,7 @@ from pboot.web import rsgi
 
 
 class FakeHeaders:
-    """The slice of ``granian._granian.RSGIHeaders`` the adapter reads."""
+    """The slice of the RSGI ``Headers`` object the adapter reads."""
 
     def __init__(self, items):
         self._items = list(items)
