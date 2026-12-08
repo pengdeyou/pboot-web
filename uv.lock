@@ -1116,11 +1116,11 @@ wheels = [
 
 [[package]]
 name = "pboot-cli"
-version = "2.0.2"
+version = "2.1.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a4/d5/1084d8048ef29cedc12b5181dde0dfacb9da19c6eba945b0133325a48e74/pboot_cli-2.0.2.tar.gz", hash = "sha256:b0816ab222d2ee9e043f711f6c6be4232fca0c26f50452ef6a5eef27f662a341", size = 13469, upload-time = "2026-12-07T04:33:36.413Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a1/76/c1f173f394244958947c6c1e745c38bb0fc45d512ed6811c92d492da2920/pboot_cli-2.1.0.tar.gz", hash = "sha256:79cd43f103508069bf5c639b8da55ad4ed68d17148d7d8039349be764e86b12e", size = 14682, upload-time = "2026-12-08T00:20:45.043Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1a/93/5b672adaff2085bf0b613eeb6ed09b03e1455a691f687717d1da223ed1ab/pboot_cli-2.0.2-py3-none-any.whl", hash = "sha256:55641fa80852985e00dafc99e17e2d8868e8d4c1ab42cb2db11b5b78fea231e5", size = 14343, upload-time = "2026-12-07T04:33:35.312Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/4e/ca418a731e05836435a8044f3e3019239819dfbedc7c6053a2c7d540d8bd/pboot_cli-2.1.0-py3-none-any.whl", hash = "sha256:00e38dcc600b499c6b4e10f0d1f2e90b2421db903c34c4998935b62147fc44f1", size = 15031, upload-time = "2026-12-08T00:20:44.246Z" },
 ]
 
 [[package]]
@@ -1201,7 +1201,7 @@ wheels = [
 
 [[package]]
 name = "pboot-web"
-version = "7.2.0"
+version = "7.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "pboot-aio" },
@@ -1266,7 +1266,7 @@ requires-dist = [
     { name = "opentelemetry-api", marker = "extra == 'otel'", specifier = ">=1.44.0" },
     { name = "pboot", marker = "extra == 'rsgi'", specifier = ">=7.0.2" },
     { name = "pboot-aio", specifier = ">=5.0.1" },
-    { name = "pboot-cli", specifier = ">=2.0.2" },
+    { name = "pboot-cli", specifier = ">=2.1.0" },
     { name = "pboot-kernel", specifier = ">=4.0.0" },
     { name = "pboot-typing", specifier = ">=2.0.1" },
     { name = "pboot-validator", specifier = ">=3.0.2" },
