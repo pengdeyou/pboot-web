@@ -1,3 +1,21 @@
+Version 7.2.2
+-------------
+
+-   **修遥测的「已配置」误判**：``telemetry._api._unconfigured()`` 原来用「模块路径 +
+    类名」的写死白名单认 deferred provider，而 opentelemetry-api 1.46 把
+    ``ProxyLoggerProvider`` 从 ``opentelemetry._logs._internal`` 搬到了
+    ``opentelemetry.logs._internal``，白名单没跟上，于是判成「用户配了日志 provider」，
+    ``NativeTelemetry.enabled()`` 返回 True——**一个 provider/exporter 都没配的应用，
+    每个请求照样跑完整遥测链路**（取 logger、新建 ``Logger``、contextvars attach/detach、
+    包 send）。
+-   代价实测（4 核 8G，单路由 ``GET /json``，``oha -z 5s -c 64``）：默认配置下 RSGI
+    20,124 req/s → 修好后 59,800（×2.97），ASGI 29,697 → 68,319（×2.30）。
+-   触发条件很隐蔽：``opentelemetry-api`` 是 fastapi 0.165 的基础依赖，同一 venv 里装了
+    fastapi，pboot 应用的遥测就会被默认打开；纯 pboot 环境不会踩到。
+-   改法：按「类名 + 包根（``opentelemetry``）」判定，随 otel 搬家不失效；厂商代理
+   （``acme.otel.ProxyLoggerProvider``）与 SDK 实现不会被误判。新增
+   ``tests/test_telemetry_providers.py``（8 条，覆盖新旧路径与反例）。
+
 Version 7.2.0
 -------------
 

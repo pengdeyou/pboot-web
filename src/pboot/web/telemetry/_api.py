@@ -341,11 +341,11 @@ def _route_selected(
         )
 
 
-_DEFERRED_PROVIDERS = frozenset(
+_DEFERRED_PROVIDER_NAMES = frozenset(
     {
-        ("opentelemetry.trace", "ProxyTracerProvider"),
-        ("opentelemetry.metrics._internal", "_ProxyMeterProvider"),
-        ("opentelemetry._logs._internal", "ProxyLoggerProvider"),
+        "ProxyTracerProvider",
+        "_ProxyMeterProvider",
+        "ProxyLoggerProvider",
     }
 )
 
@@ -353,5 +353,13 @@ _DEFERRED_PROVIDERS = frozenset(
 def _unconfigured(provider: Any) -> bool:
     # Python's API has no public "is configured" query. Limit this bridge to its
     # known deferred providers, never SDK implementations or vendor proxies.
+    #
+    # 只认类名 + 包根：这些 deferred provider 会在 minor 版本里搬家（例如 1.46
+    # 把 ``ProxyLoggerProvider`` 从 ``opentelemetry._logs._internal`` 挪到
+    # ``opentelemetry.logs._internal``），写死模块路径会让判定在升级后静默失效——
+    # 一旦判成「已配置」，每个请求都要跑一遍遥测链路。
     cls = type(provider)
-    return (cls.__module__, cls.__name__) in _DEFERRED_PROVIDERS
+    return (
+        cls.__name__ in _DEFERRED_PROVIDER_NAMES
+        and cls.__module__.partition(".")[0] == "opentelemetry"
+    )
