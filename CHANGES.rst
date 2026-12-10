@@ -1,3 +1,12 @@
+Version 7.2.4
+-------------
+
+-   **修 ASGI 快路径的读取位置**：``fast_response`` 捷径改读 scope 顶层键
+    ``scope["pboot.fast_response"]``（pboot.server 7.0.6 起挂在这里），读不到时再回退
+    到 ``scope["extensions"]`` 里的同名字段、且要求它是 callable。旧版服务器把 bound
+    method 塞进 ``extensions``，违反 ASGI「extensions 只放可序列化能力声明」的约定，
+    任何 dump scope 的应用（调试中间件、测试 app）都会因此 500。
+
 Version 7.2.3
 -------------
 

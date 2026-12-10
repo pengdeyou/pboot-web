@@ -200,16 +200,22 @@ def request_response(
                     return
                 # ASGI 侧的同类捷径：一次调用写完整条响应，省掉
                 # http.response.start / http.response.body 两条消息字典和两次 await。
-                # 服务器把可用的捷径挂在 scope["extensions"] 上——挂 send 上传不进来，
-                # 中间件会把 send 包一层闭包。
-                extensions = scope.get("extensions")
-                if extensions:
-                    fast_response = extensions.get("pboot.fast_response")
-                    if fast_response is not None:
-                        fast_response(
-                            response.status_code, response.raw_headers, response.body
-                        )
-                        return
+                # 服务器把可用的捷径挂在 scope 顶层（pboot.server 7.0.6 起）；
+                # 旧版塞在 scope["extensions"] 里，那边按 callable 兼容读一次——
+                # extensions 本该只放可序列化声明，放 bound method 会让 dump
+                # scope 的应用 500，新服务器不再这么干。
+                fast_response = scope.get("pboot.fast_response")
+                if fast_response is None:
+                    extensions = scope.get("extensions")
+                    if extensions:
+                        candidate = extensions.get("pboot.fast_response")
+                        if callable(candidate):
+                            fast_response = candidate
+                if fast_response is not None:
+                    fast_response(
+                        response.status_code, response.raw_headers, response.body
+                    )
+                    return
                 await send(
                     {
                         "type": "http.response.start",
