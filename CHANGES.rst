@@ -1,3 +1,21 @@
+Version 7.2.5
+-------------
+
+-   **修 ASGI 下流式响应把事件循环饿死（线上整站卡死）**：``_buffer_body()`` 换给
+    下游的 ``replay()`` 原来**每次都立刻返回**一条 ``http.request``。``StreamingResponse``
+    / ``FileResponse`` 在 ``spec_version < 2.4`` 时会起一个 ``listen_for_disconnect``
+    协程循环等 ``http.disconnect``；拿到这种"永远立刻返回"的通道后它一轮轮空转，
+    ``await`` 不让出事件循环，把 worker 占在 100% CPU 上——同进程其它请求（包括
+    ``/docs``）全部超时。现在 ``replay()`` **只交付一次**整份请求体，之后的调用转发给
+    真正的 ``receive``，等 disconnect 的协程能正常阻塞。再读请求体走
+    ``scope["pboot_buffered_body"]``（配合 pboot-kernel 4.2.1 的 ``Request.stream()``）。
+    受影响的只有"有请求体的流式/文件响应"（SSE、``StreamingResponse``、
+    ``FileResponse`` + POST），uvicorn 一类 ASGI 服务器上必现；pboot 自带的 RSGI 走
+    spec 2.4 快路径，不受影响。
+-   新增 ``tests/test_stream_with_body.py``：4 个回归用例（流式响应 + POST 体、SSE +
+    POST 体、流式视图内再读 body、流式请求之后同进程仍可服务），用守护线程兜住"卡死就
+    挂住测试"的情况。
+
 Version 7.2.4
 -------------
 

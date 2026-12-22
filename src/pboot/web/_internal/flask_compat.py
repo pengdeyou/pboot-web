@@ -334,6 +334,8 @@ class PbootAPIRoute(APIRoute):
 
 
 # 请求体已经完整读进内存时放在 scope 里的键，供路由处理器直接取用。
+# 值必须与 `pboot.kernel.requests.BUFFERED_BODY_KEY`（kernel 4.2.1 起导出）一致；
+# 这里保留字面量，是为了让本包在更早的 kernel 上也能安装、导入。
 _BUFFERED_BODY_KEY = "pboot_buffered_body"
 
 
@@ -372,8 +374,26 @@ async def _buffer_body(receive: Receive, scope: Scope) -> Receive:
         body += message.get("body", b"")
         more = message.get("more_body", False)
 
+    delivered = False
+
     async def replay() -> Message:
-        return {"type": "http.request", "body": body, "more_body": False}
+        """第一次读：给出整份请求体；之后：交回真的 ``receive``。
+
+        只交付一次是因为这个通道还有第二个使用者——``StreamingResponse`` /
+        ``FileResponse`` 在 ASGI spec < 2.4 时会起一个 ``listen_for_disconnect``
+        协程，循环等着 ``http.disconnect``。如果这里每次都立刻返回一条
+        ``http.request``，那个循环就永远拿不到可以阻塞的消息：``await`` 一个
+        立刻返回的协程不会让出事件循环，于是它把 worker 占死在 100% CPU 上，
+        同进程其它请求（包括 ``/docs``）全部超时。
+
+        代价是"再读一次 body"只能靠 ``scope[_BUFFERED_BODY_KEY]``（
+        :meth:`Request.body` / ``stream`` 已经优先用它），不再从 receive 拿。
+        """
+        nonlocal delivered
+        if not delivered:
+            delivered = True
+            return {"type": "http.request", "body": body, "more_body": False}
+        return await receive()
 
     # 顺手把读到的字节挂到 scope 上：route handler 里就不用再走一遍
     # `Request.body()`（那里要建 async generator，实测约 10 µs）。
